@@ -11,7 +11,7 @@
     "ArcueidMP/ArcueidMP": {
       "stars": 1,
       "language": "Python",
-      "pushed_at": "2026-11-29"
+      "pushed_at": "2026-11-30"
     },
     "ArcueidMP/AstrBot": {
       "stars": 0,
@@ -95,6 +95,13 @@
   },
   "activity": [
     {
+      "date": "2026-11-30",
+      "repo": "ArcueidMP/ArcueidMP",
+      "kind": "commit",
+      "text": "feat: add GitHub snapshot cards to the profile",
+      "fallback": "Commit 3770cda"
+    },
+    {
       "date": "2026-11-27",
       "repo": "openclaw/openclaw",
       "kind": "pull request · merged",
@@ -128,13 +135,6 @@
       "kind": "commit",
       "text": "Date the technology declaration 25 October 2026",
       "fallback": "Commit 78dea89"
-    },
-    {
-      "date": "2026-10-24",
-      "repo": "ArcueidMP/skilltide",
-      "kind": "commit",
-      "text": "Update outdated docs and declare Canva in the technology declaration",
-      "fallback": "Commit 200a5ab"
     }
   ],
   "calendar": {
