@@ -1,18 +1,10 @@
-<svg
-        width="350"
-        height="190"
-        viewBox="0 0 350 190"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        role="img"
-        aria-labelledby="descId"
-      >
-        <title id="titleId"></title>
-        <desc id="descId"></desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="350" height="190" viewBox="0 0 350 190" fill="none" role="img" aria-labelledby="titleId" aria-describedby="descId">
+        <title id="titleId">Languages in my repos</title>
+        <desc id="descId">Python 70.37%, TypeScript 22.24%, JavaScript 4.24%, CSS 1.54%, HCL 0.78%, PowerShell 0.76%, HTML 0.06%, Mako 0.01%</desc>
         <style>
           .header {
             font: 600 18px 'Segoe UI', Ubuntu, Sans-Serif;
-            fill: #0b537d;
+            fill: #694581;
             animation: fadeInAnimation 0.8s ease-in-out forwards;
           }
           @supports(-moz-appearance: auto) {
@@ -38,7 +30,7 @@
     }
     .lang-name {
       font: 400 11px "Segoe UI", Ubuntu, Sans-Serif;
-      fill: #122d47;
+      fill: #342a40;
     }
     .stagger {
       opacity: 0;
@@ -71,185 +63,100 @@
       }
     }
 
-
+          * { animation-duration: 0s !important; animation-delay: 0s !important; }
         </style>
 
 
 
-        <rect
-          data-testid="card-bg"
-          x="0.5"
-          y="0.5"
-          rx="1"
-          height="99%"
-          stroke="#82b3c8"
-          width="349"
-          fill="#f8fcff"
-          stroke-opacity="1"
-        />
+        <rect data-testid="card-bg" x="0.5" y="0.5" rx="1" height="99%" stroke="#a48eb4" width="349" fill="#f6f2fa" stroke-opacity="1" />
 
 
-      <g
-        data-testid="card-title"
-        transform="translate(25, 35)"
-      >
+      <g data-testid="card-title" transform="translate(25, 35)">
         <g transform="translate(0, 0)">
-      <text
-        x="0"
-        y="0"
-        class="header"
-        data-testid="header"
-      >Languages in my repos</text>
+      <text x="0" y="0" class="header" data-testid="header">Languages in my repos</text>
     </g>
       </g>
 
 
-        <g
-          data-testid="main-card-body"
-          transform="translate(0, 55)"
-        >
+        <g data-testid="main-card-body" transform="translate(0, 55)">
 
     <svg data-testid="lang-items" x="25">
 
     <mask id="rect-mask">
-      <rect x="0" y="0" width="300" height="8" fill="white" rx="5"/>
+      <rect x="0" y="0" width="300" height="8" fill="white" rx="5" />
     </mask>
 
-        <rect
-          mask="url(#rect-mask)"
-          data-testid="lang-progress"
-          x="0"
-          y="0"
-          width="211.12"
-          height="8"
-          fill="#3572A5"
-        />
+        <rect mask="url(#rect-mask)" data-testid="lang-progress" x="0" y="0" width="211.12" height="8" fill="#3572A5" />
 
-        <rect
-          mask="url(#rect-mask)"
-          data-testid="lang-progress"
-          x="211.12"
-          y="0"
-          width="66.71"
-          height="8"
-          fill="#3178c6"
-        />
+        <rect mask="url(#rect-mask)" data-testid="lang-progress" x="211.12" y="0" width="66.71" height="8" fill="#3178c6" />
 
-        <rect
-          mask="url(#rect-mask)"
-          data-testid="lang-progress"
-          x="277.83"
-          y="0"
-          width="12.71"
-          height="8"
-          fill="#f1e05a"
-        />
+        <rect mask="url(#rect-mask)" data-testid="lang-progress" x="277.83" y="0" width="12.71" height="8" fill="#f1e05a" />
 
-        <rect
-          mask="url(#rect-mask)"
-          data-testid="lang-progress"
-          x="290.53999999999996"
-          y="0"
-          width="14.61"
-          height="8"
-          fill="#663399"
-        />
+        <rect mask="url(#rect-mask)" data-testid="lang-progress" x="290.53999999999996" y="0" width="14.61" height="8" fill="#663399" />
 
-        <rect
-          mask="url(#rect-mask)"
-          data-testid="lang-progress"
-          x="295.15"
-          y="0"
-          width="12.34"
-          height="8"
-          fill="#844FBA"
-        />
+        <rect mask="url(#rect-mask)" data-testid="lang-progress" x="295.15" y="0" width="12.34" height="8" fill="#844FBA" />
 
-        <rect
-          mask="url(#rect-mask)"
-          data-testid="lang-progress"
-          x="297.48999999999995"
-          y="0"
-          width="12.29"
-          height="8"
-          fill="#012456"
-        />
+        <rect mask="url(#rect-mask)" data-testid="lang-progress" x="297.48999999999995" y="0" width="12.29" height="8" fill="#012456" />
 
-        <rect
-          mask="url(#rect-mask)"
-          data-testid="lang-progress"
-          x="299.78"
-          y="0"
-          width="10.19"
-          height="8"
-          fill="#e34c26"
-        />
+        <rect mask="url(#rect-mask)" data-testid="lang-progress" x="299.78" y="0" width="10.19" height="8" fill="#e34c26" />
 
-        <rect
-          mask="url(#rect-mask)"
-          data-testid="lang-progress"
-          x="299.96999999999997"
-          y="0"
-          width="10.03"
-          height="8"
-          fill="#7e858d"
-        />
+        <rect mask="url(#rect-mask)" data-testid="lang-progress" x="299.96999999999997" y="0" width="10.03" height="8" fill="#7e858d" />
 
 
     <g transform="translate(0, 25)">
       <g transform="translate(0, 0)"><g transform="translate(0, 0)">
     <g class="stagger" style="animation-delay: 450ms">
       <circle cx="5" cy="6" r="5" fill="#3572A5" />
-      <text data-testid="lang-name" x="15" y="10" class='lang-name'>
+      <text data-testid="lang-name" x="15" y="10" class="lang-name">
         Python 70.37%
       </text>
     </g>
   </g><g transform="translate(0, 25)">
     <g class="stagger" style="animation-delay: 600ms">
       <circle cx="5" cy="6" r="5" fill="#3178c6" />
-      <text data-testid="lang-name" x="15" y="10" class='lang-name'>
+      <text data-testid="lang-name" x="15" y="10" class="lang-name">
         TypeScript 22.24%
       </text>
     </g>
   </g><g transform="translate(0, 50)">
     <g class="stagger" style="animation-delay: 750ms">
       <circle cx="5" cy="6" r="5" fill="#f1e05a" />
-      <text data-testid="lang-name" x="15" y="10" class='lang-name'>
+      <text data-testid="lang-name" x="15" y="10" class="lang-name">
         JavaScript 4.24%
       </text>
     </g>
   </g><g transform="translate(0, 75)">
     <g class="stagger" style="animation-delay: 900ms">
       <circle cx="5" cy="6" r="5" fill="#663399" />
-      <text data-testid="lang-name" x="15" y="10" class='lang-name'>
+      <text data-testid="lang-name" x="15" y="10" class="lang-name">
         CSS 1.54%
       </text>
     </g>
   </g></g><g transform="translate(150, 0)"><g transform="translate(0, 0)">
     <g class="stagger" style="animation-delay: 450ms">
       <circle cx="5" cy="6" r="5" fill="#844FBA" />
-      <text data-testid="lang-name" x="15" y="10" class='lang-name'>
+      <text data-testid="lang-name" x="15" y="10" class="lang-name">
         HCL 0.78%
       </text>
     </g>
   </g><g transform="translate(0, 25)">
     <g class="stagger" style="animation-delay: 600ms">
       <circle cx="5" cy="6" r="5" fill="#012456" />
-      <text data-testid="lang-name" x="15" y="10" class='lang-name'>
+      <text data-testid="lang-name" x="15" y="10" class="lang-name">
         PowerShell 0.76%
       </text>
     </g>
   </g><g transform="translate(0, 50)">
     <g class="stagger" style="animation-delay: 750ms">
       <circle cx="5" cy="6" r="5" fill="#e34c26" />
-      <text data-testid="lang-name" x="15" y="10" class='lang-name'>
+      <text data-testid="lang-name" x="15" y="10" class="lang-name">
         HTML 0.06%
       </text>
     </g>
   </g><g transform="translate(0, 75)">
     <g class="stagger" style="animation-delay: 900ms">
       <circle cx="5" cy="6" r="5" fill="#7e858d" />
-      <text data-testid="lang-name" x="15" y="10" class='lang-name'>
+      <text data-testid="lang-name" x="15" y="10" class="lang-name">
         Mako 0.01%
       </text>
     </g>

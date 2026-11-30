@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Build the SVG assets for the ArcueidMP profile README.
 
-The title and Backlog spreads embed the fan illustrations in art/ so GitHub can
-serve each scene as one self-contained image. Text is shaped with HarfBuzz in
+The illustrated spreads embed the fan artwork in art/ so GitHub can serve each
+scene as one self-contained image. Text is shaped with HarfBuzz in
 Source Serif 4, Inter and Shippori Mincho. Repeated glyphs reuse one outline.
 The information panels have light and dark palettes and compact reading layouts.
 The glass moon beside the calendar follows the phase on the UTC build day.
@@ -48,11 +48,12 @@ DATA_FILE = ROOT / "data" / "live.json"
 
 W = 880          # design width of a full spread
 COMPACT = 400    # reading width for phones
+LAYOUTS = ((W, ""), (COMPACT, "-compact"))
 PAD = 40         # horizontal gutter
 RIGHT = W - PAD  # right edge for right-aligned text
 LOG_ROWS = 4     # entries shown in the recent-activity ledger
 
-# Ice-blue menus, luminous cyan selection lines and the carmine of the current day.
+# The title screen and the illuminated glass moon share this base palette.
 THEMES = {
     "light": {
         "bg": "#eff7fc", "bg2": "#e1f1fa", "surface": "#f8fcff", "text": "#122d47", "soft": "#294761",
@@ -72,6 +73,17 @@ THEMES = {
         "facet": "#d6e4ff", "facet_op": 0.16, "rim": "#cfe0ff", "rim_op": 0.4, "crack": "#eef4ff",
         "glow_op": 0.34, "night": True,
     },
+}
+
+# Each chapter has a paper, text and accent colour in both viewing modes.
+# Quieter text and rules are mixed from the same inks by chapter_palette().
+CHAPTER_COLOURS = {
+    "snapshot": {"light": ("#fcf4f4", "#38252e", "#94334e"), "dark": ("#241b25", "#fff0ed", "#f39ca9")},
+    "research": {"light": ("#fbf4e9", "#392b24", "#80501e"), "dark": ("#2b211f", "#fbeedb", "#eac182")},
+    "work":     {"light": ("#f6f2fa", "#342a40", "#694581"), "dark": ("#251e30", "#f4ebfa", "#d1afe5")},
+    "log":      {"light": ("#eff7f3", "#203a34", "#276851"), "dark": ("#14282a", "#e8f5ec", "#9bdbc1")},
+    "activity": {"light": ("#f2f2fb", "#292940", "#595688"), "dark": ("#181b34", "#eeedff", "#bcb9ff")},
+    "relief":   {"light": ("#f0f5ee", "#23362e", "#486851"), "dark": ("#142727", "#edf5e6", "#edc987")},
 }
 
 # GitHub linguist colours for the language dot on project rows.
@@ -400,6 +412,38 @@ def fetch_live(cfg: dict) -> dict:
     return live
 
 
+def snapshot_svg(root: ElementTree.Element, card: str) -> str:
+    """Describe the displayed values. The service sometimes puts stars in the commits description."""
+    def visible(field: str) -> str:
+        node = root.find(f".//*[@data-testid='{field}']")
+        value = " ".join("".join(node.itertext()).split()) if node is not None else ""
+        if not value:
+            raise ValueError(f"missing {card} field: {field}")
+        return value
+
+    title = visible("header")
+    if card == "stats":
+        title += " — rank " + visible("rank-circle")
+        fields = (("Stars", "stars"), ("Commits", "commits"), ("Pull requests", "prs"), ("Issues", "issues"))
+        summary = ". ".join(f"{label} {visible(field)}" for label, field in fields) + "."
+    else:
+        summary = ", ".join(n.text.strip() for n in root.findall(".//*[@data-testid='lang-name']") if n.text)
+        if not summary:
+            raise ValueError("missing language breakdown")
+    ns = "http://www.w3.org/2000/svg"
+    ElementTree.register_namespace("", ns)
+    for tag, value in (("title", title), ("desc", summary)):
+        node = root.find(f"{{{ns}}}{tag}")
+        if node is None:
+            node = ElementTree.SubElement(root, f"{{{ns}}}{tag}")
+        node.set("id", tag + "Id")
+        node.text = value
+    root.set("aria-labelledby", "titleId")
+    root.set("aria-describedby", "descId")
+    svg = ElementTree.tostring(root, encoding="unicode")
+    return "\n".join(line.rstrip() for line in svg.splitlines()) + "\n"
+
+
 def refresh_snapshot(login: str) -> None:
     """Keep the last good light/dark pair if the public card service is unavailable."""
     directory = ASSET_DIR / "snapshot"
@@ -415,8 +459,9 @@ def refresh_snapshot(login: str) -> None:
         variants = {}
         try:
             for theme, path in paths.items():
-                palette = THEMES[theme]
-                query = {"username": login, **options, "border_radius": 1,
+                # Garnet for the account, amethyst for languages. Linguist owns the bar colours.
+                palette = chapter_palette("snapshot" if name == "stats" else "work", theme)
+                query = {"username": login, **options, "border_radius": 1, "disable_animations": "true",
                          "bg_color": palette["surface"][1:], "text_color": palette["text"][1:],
                          "title_color": palette["label"][1:], "icon_color": palette["accent"][1:],
                          "border_color": palette["rule2"][1:], "ring_color": palette["accent"][1:]}
@@ -427,7 +472,7 @@ def refresh_snapshot(login: str) -> None:
                 content = root.find(f".//*[@data-testid='{marker}']")
                 if root.tag != "{http://www.w3.org/2000/svg}svg" or content is None:
                     raise ValueError(f"missing {name} card content")
-                variants[path] = "\n".join(line.rstrip() for line in svg.splitlines()) + "\n"
+                variants[path] = snapshot_svg(root, name)
         except (OSError, HTTPException, ValueError, ElementTree.ParseError) as exc:
             if not all(path.is_file() for path in paths.values()):
                 raise
@@ -573,6 +618,18 @@ def mix(a: str, b: str, k: float) -> str:
     return "#" + "".join(f"{round(x + (y - x) * k):02x}" for x, y in zip(ca, cb))
 
 
+def chapter_palette(chapter: str, theme: str) -> dict:
+    base = THEMES[theme]
+    if chapter not in CHAPTER_COLOURS:
+        return base
+    paper, ink, accent = CHAPTER_COLOURS[chapter][theme]
+    return {
+        **base, "surface": paper, "text": ink, "accent": accent, "label": accent,
+        "bg": paper, "bg2": mix(paper, accent, .12), "soft": mix(ink, paper, .15),
+        "muted": mix(ink, paper, .23), "rule": mix(paper, accent, .28), "rule2": mix(paper, accent, .58),
+    }
+
+
 def ramp(stops: list[str], v: float) -> str:
     v = min(max(v, 0.0), 1.0) * (len(stops) - 1)
     i = min(int(v), len(stops) - 2)
@@ -697,13 +754,16 @@ def selection_line(c: Canvas, x: int, y: int, length: int, colour: str) -> None:
           f'<path d="M{x - 6} {y}l5 -1 1 -6 1 6 7 1 -7 1 -1 5 -1 -5Z" fill="{colour}"/>')
 
 
-def scene_canvas(f: Fonts, artwork: str, height: int, text_on_right: bool = False) -> Canvas:
-    # An SVG used as an <img> cannot fetch a sibling image. Embed the compressed
-    # illustration once in each static scene, independently of the daily statistics.
-    c = Canvas(f, THEMES["dark"])
+def embedded_art(artwork: str, width: int, height: int) -> str:
+    # An SVG used as an <img> cannot load a sibling image on GitHub.
     jpeg = base64.b64encode((ROOT / "art" / artwork).read_bytes()).decode("ascii")
-    c.add(f'<image width="{W}" height="{height}" preserveAspectRatio="xMidYMid slice" '
-          f'href="data:image/jpeg;base64,{jpeg}"/>')
+    return (f'<image width="{width}" height="{height}" preserveAspectRatio="xMidYMid slice" '
+            f'href="data:image/jpeg;base64,{jpeg}"/>')
+
+
+def scene_canvas(f: Fonts, artwork: str, height: int, text_on_right: bool = False) -> Canvas:
+    c = Canvas(f, THEMES["dark"])
+    c.add(embedded_art(artwork, W, height))
     start, end = ("100%", "0%") if text_on_right else ("0%", "100%")
     c.define(f'<linearGradient id="shade" x1="{start}" x2="{end}">'
              '<stop stop-color="#020c1c" stop-opacity=".76"/>'
@@ -734,32 +794,125 @@ def build_backlog_scene(f: Fonts, chapter: dict, number: int) -> str:
     c.add(c.text(f.serif_regular, f"{number:02d} /", x, 91, 23, "#a1e9fa"))
     c.add(c.text(f.mincho, chapter["japanese"], x + 57, 91, 24, "#def7ff", tracking=.12))
     c.add(c.text(f.display, chapter["heading"], x - 2, 165, 63, "#ffffff", tracking=-.035))
-    selection_line(c, x, 183, 287, "#85e8fc")
+    selection_line(c, x, 183, 287, "#a6e0c6")
     c.add(c.text(f.sans_medium, "Recent public activity", x, 216, 17, "#e3f2fa"))
     return c.render(height, "Backlog — recent public activity. Ciel on the morning train.")
 
 
-def build_label(f: Fonts, t: dict, section: dict, number: int) -> str:
+# Small chapter marks echo the locations even when the menu wraps on a phone.
+MENU_MARKS = {
+    "snapshot": '<path d="M-7 0Q0-8 7 0Q0 8-7 0Z"/><path d="M0-3l2 3-2 3-2-3Z" fill="currentColor"/>',
+    "research": '<path d="M-4 5v-8l4-2 4 2v8ZM0-5V5M-4 0h8"/>',
+    "work": '<circle r="5"/><path d="M0-5l3 5-3 5-3-5ZM-5 0h10"/>',
+    "log": '<path d="M-5 0H5"/><circle cx="-5" r="2"/><circle cx="5" r="2"/>',
+    "activity": '<path d="M2-5A5 5 0 1 0 5 3A6 6 0 0 1 2-5Z" fill="currentColor"/>',
+    "relief": '<path d="M-6 4V0h3v-4h4v6h2v-4h3v6Z"/>',
+}
+
+
+def chapter_mark(chapter: str, x: int, y: int, colour: str, scale: float = 1) -> str:
+    shape = MENU_MARKS.get(chapter, '<path d="M0-4l4 4-4 4-4-4Z"/>')
+    return (f'<g transform="translate({x} {y}) scale({scale})" color="{colour}" fill="none" '
+            f'stroke="currentColor" stroke-width="1.1" stroke-linejoin="round">{shape}</g>')
+
+
+def build_snapshot_label(f: Fonts, t: dict, section: dict, width: int) -> str:
     c = Canvas(f, t)
-    # The game pairs a chapter number and Mincho title in a shallow glass band.
-    start = "#0b3251" if t["night"] else "#d7f1f8"
-    c.define(f'<linearGradient id="band"><stop stop-color="{start}"/>'
-             f'<stop offset=".66" stop-color="{t["surface"]}"/>'
-             f'<stop offset="1" stop-color="{t["bg2"]}"/></linearGradient>')
-    c.add(f'<rect width="{W}" height="69" fill="url(#band)"/>')
-    c.add(c.text(f.display, f"{number:02d}", 25, 47, 34, t["label"], features=TABULAR))
-    c.add(f'<path d="M76 48l15 -28" fill="none" stroke="{t["accent"]}" stroke-width="1.4"/>')
-    c.add(c.text(f.mincho_bold, section["japanese"], 108, 46, 28, t["text"], tracking=.055))
-    c.add(c.text(f.serif_regular, section["heading"], W - 28, 47, 30, t["text"], anchor="end"))
-    selection_line(c, 27, 65, W - 40, t["accent"])
-    return c.render(69, f'{number:02d} / {section["japanese"]} — {section["heading"]}')
+    small = width == COMPACT
+    x, y = (19, 24) if small else (28, 28)
+    c.add(chapter_mark("snapshot", x, y, t["accent"], 1.65 if small else 2.2))
+    c.add(c.text(f.mincho_bold, section["japanese"], x + 26, y + 7, 19 if small else 23, t["label"]))
+    text_x, size = (101, 23) if small else (143, 29)
+    c.add(c.text(f.serif_regular, section["heading"], text_x, y + 8, size, t["text"]))
+    rule_x = text_x + f.serif_regular.width(section["heading"], size) + 18
+    c.add(c.hrule(y + 1, t["rule2"], rule_x, width - 15))
+    return c.render(49 if small else 56, section["japanese"] + " — " + section["heading"], width=width)
 
 
-def build_menu_entry(f: Fonts, t: dict, label: str) -> str:
+def build_scene_label(f: Fonts, t: dict, section: dict, number: int, width: int) -> str:
+    c = Canvas(f, t)
+    small = width == COMPACT
+    height = 111 if small else 151
+    image_width = 166 if small else 480
+    left = section.get("art_side") == "left"
+    image_x = 0 if left else width - image_width
+    # Cut the edge of the still on the bias, like one pane of glass.
+    bevel = 13 if small else 24
+    edge = image_width if left else image_x
+    bottom = edge - bevel if left else edge + bevel
+    outside = width if left else 0
+    c.add(f'<g transform="translate({image_x} 0)">{embedded_art(section["artwork"], image_width, height)}</g>')
+    c.add(f'<path d="M{outside} 0H{edge}L{bottom} {height}H{outside}Z" fill="{t["surface"]}"/>'
+          f'<path d="M{edge} 0L{bottom} {height}" stroke="{t["accent"]}" stroke-width="2"/>')
+    x = (edge if left else 0) + (17 if small else 35)
+    y = 35 if small else 48
+    c.add(c.text(f.display, f"{number:02d}", x, y, 19 if small else 23, t["label"], features=TABULAR))
+    c.add(c.text(f.mincho, section["japanese"], x + (37 if small else 49), y, 17 if small else 22,
+                 t["label"], tracking=.08))
+    c.add(c.text(f.display, section["heading"], x - 1, 77 if small else 106, 24 if small else 41,
+                 t["text"], tracking=-.025))
+    c.add(c.hrule(height - (16 if small else 23), t["rule2"], x, x + (48 if small else 76)))
+    return c.render(height, f'{number:02d} / {section["japanese"]} — {section["heading"]}', t["surface"], width)
+
+
+def moonbow(c: Canvas, x: int, y: int, scale: float) -> None:
+    c.define('<radialGradient id="bow" gradientUnits="userSpaceOnUse" cx="161" cy="188" r="198">'
+             '<stop offset=".83" stop-color="#aaa0de" stop-opacity="0"/>'
+             '<stop offset=".865" stop-color="#a597ce" stop-opacity=".53"/>'
+             '<stop offset=".882" stop-color="#80a8c4" stop-opacity=".6"/>'
+             '<stop offset=".905" stop-color="#a6c7b1" stop-opacity=".6"/>'
+             '<stop offset=".926" stop-color="#ddc58a" stop-opacity=".62"/>'
+             '<stop offset=".949" stop-color="#dc9dab" stop-opacity=".68"/>'
+             '<stop offset=".982" stop-color="#dc9dab" stop-opacity="0"/></radialGradient>')
+    c.add(f'<g transform="translate({x} {y}) scale({scale})">'
+          '<rect x="-30" y="-16" width="335" height="116" fill="url(#bow)"/>'
+          '<circle cx="161" cy="188" r="188" fill="none" stroke="#f7d6d4" stroke-opacity=".36"/>'
+          f'<path d="M188 47a11 11 0 1 0 14 14 13 13 0 0 1-14-14Z" fill="{c.t["label"]}"/>'
+          f'<path d="M235 44h6m-3-3v6m-92 11h3" stroke="{c.t["label"]}" stroke-opacity=".65"/></g>')
+
+
+def city_horizon(c: Canvas, x: int, y: int, scale: float) -> None:
+    t = c.t
+    skyline = ("M0 85V65h16v-8h13v10h15V43h21v17h13V39h17v15h8V31h21v31h12V18h27v37h10V42h23"
+               "v22h16V26h17v-7h9v7h7v32h11V46h24v17h13v22Z")
+    c.define(f'<pattern id="windows" width="20" height="15" patternUnits="userSpaceOnUse">'
+             f'<path d="M2 4h3m9 0h2M7 11h4" stroke="{t["accent"]}" stroke-width="1.4"/></pattern>')
+    c.add(f'<g transform="translate({x} {y}) scale({scale})">'
+          f'<path d="{skyline}" transform="translate(-26 19) scale(.9 .78)" fill="{t["rule"]}" opacity=".48"/>'
+          f'<path d="{skyline}" fill="{t["rule"]}"/><path d="{skyline}" fill="url(#windows)" opacity=".8"/>'
+          f'<path d="M148 18l2-11 2 11" fill="none" stroke="{t["rule2"]}"/>'
+          f'<circle cx="150" cy="6" r="1.3" fill="{t["red"]}"/></g>')
+
+
+def build_data_label(f: Fonts, t: dict, section: dict, number: int, width: int) -> str:
+    c = Canvas(f, t)
+    small = width == COMPACT
+    height = 80 if small else 86
+    scale = .52 if small else 1
+    x = width - round(295 * scale)
+    if section["id"] == "activity":
+        moonbow(c, x + 10, 15, scale)
+    elif section["id"] == "relief":
+        city_horizon(c, x, height - round(85 * scale), scale)
+    pad = 18 if small else 31
+    y = 27 if small else 51
+    c.add(c.text(f.display, f"{number:02d} /", pad, y, 18 if small else 26, t["label"], features=TABULAR))
+    c.add(c.text(f.mincho_bold, section["japanese"], pad + (40 if small else 63), y,
+                 17 if small else 24, t["text"]))
+    c.add(c.text(f.serif_regular, section["heading"], pad if small else 260, 61 if small else 53,
+                 25 if small else 33, t["text"]))
+    c.add(c.hrule(height - 1, t["rule2"], 0, width))
+    return c.render(height, f'{number:02d} / {section["japanese"]} — {section["heading"]}', t["bg2"], width)
+
+
+def build_menu_entry(f: Fonts, t: dict, section: dict) -> str:
     # Each entry is a separate image inside a real README link, including on touch screens.
     c = Canvas(f, t)
-    c.add(c.text(f.serif_regular, label, 48, 26, 18, t["text"], anchor="middle"))
-    selection_line(c, 9, 34, 82, t["accent"])
+    label = section["menu"]
+    c.add(c.text(f.serif_regular, label, 48, 23, 18, t["text"], anchor="middle"))
+    c.add(c.hrule(34, t["rule2"], 11, 37))
+    c.add(chapter_mark(section["id"], 48, 34, t["accent"]))
+    c.add(c.hrule(34, t["rule2"], 59, 85))
     return c.render(42, label, width=96)
 
 
@@ -814,8 +967,8 @@ def build_interests(f: Fonts, t: dict, cfg: dict, width: int) -> str:
         x = pad if compact else pad + col * i
         y = bottom if compact else 25
         c.add(f'<path d="M{num(x)} {branch_y}V{y}" stroke="{t["rule2"]}"/>')
-        c.add(f'<rect x="{num(x - 4)}" y="{y - 4}" width="8" height="8" '
-              f'fill="{t["surface"]}" stroke="{t["accent"]}" stroke-width="1.4"/>')
+        c.add(f'<g transform="translate({num(x)} {y})" stroke="{t["accent"]}" fill="{t["surface"]}">'
+              '<path d="M-4 5V-1a4 4 0 0 1 8 0v6Z"/><path d="M0-5V5M-4 0h8"/></g>')
         tx = x + 22 if compact else x
         baseline = y + 7 if compact else y + 37
         lines = f.serif.wrap(item["title"], 22, width - tx - pad if compact else col - 18)
@@ -845,24 +998,27 @@ def scene_thumbnail(c: Canvas, kind: str, x: int, y: int, scale: float) -> None:
     """A small project-specific scene, like a selectable thumbnail in the flowchart."""
     t = c.t
     if kind == "document":
-        scene = ('<path d="M28 9h48l9 9v43H28Z" fill="#ddeef6"/><path d="M76 9v10h9" fill="#73a0ba"/>'
-                 '<path d="M36 20h24v4H36Z" fill="#196086"/><path d="M36 31h39m-39 6h34m-34 10h39m-39 5h26" '
-                 'stroke="#608ba4" stroke-width="2"/>')
+        ground, pane = "#4c2e34", "#8f5158"
+        scene = ('<path d="M28 9h48l9 9v43H28Z" fill="#f8e8c8"/><path d="M76 9v10h9" fill="#c4a378"/>'
+                 '<path d="M36 20h24v4H36Z" fill="#89465a"/><path d="M36 31h39m-39 6h34m-34 10h39m-39 5h26" '
+                 'stroke="#94755d" stroke-width="2"/>')
     elif kind == "papers":
-        scene = ('<g fill="none" stroke="#78c7dc"><path d="M28 21h22l13 14h17M28 49h22l13-14"/>'
-                 '<path d="M14 12h21v16H14ZM14 42h21v16H14ZM78 27h20v16H78Z" fill="#153e5a"/></g>'
-                 '<path d="M18 17h12m-12 4h9m-9 26h12m-12 4h9m53-18h11m-11 4h7" stroke="#cbeefa"/>'
-                 '<circle cx="63" cy="35" r="3.5" fill="#b5f4ff"/>')
+        ground, pane = "#193e3c", "#387064"
+        scene = ('<g fill="none" stroke="#97d7bd"><path d="M28 21h22l13 14h17M28 49h22l13-14"/>'
+                 '<path d="M14 12h21v16H14ZM14 42h21v16H14ZM78 27h20v16H78Z" fill="#275751"/></g>'
+                 '<path d="M18 17h12m-12 4h9m-9 26h12m-12 4h9m53-18h11m-11 4h7" stroke="#edf3cc"/>'
+                 '<circle cx="63" cy="35" r="3.5" fill="#ead597"/>')
     else:
+        ground, pane = "#382e48", "#71597f"
         c.define('<pattern id="checker" width="12" height="12" patternUnits="userSpaceOnUse">'
-                 '<rect width="12" height="12" fill="#54778f"/><path d="M0 0h6v6H0Zm6 6h6v6H6Z" fill="#7290a1"/></pattern>')
+                 '<rect width="12" height="12" fill="#735f83"/><path d="M0 0h6v6H0Zm6 6h6v6H6Z" fill="#95859e"/></pattern>')
         scene = ('<rect x="22" y="11" width="68" height="48" rx="2" fill="url(#checker)"/>'
-                 '<path d="M22 11h68v8H22Z" fill="#274b65"/><path d="M26 15h3m3 0h3" stroke="#a2e7f4"/>'
-                 '<path d="M43 48V31l7 5 7-2 6 2 7-5v17l-7 4H50Z" fill="#eff9ff"/>'
-                 '<path d="M50 41h3m8 0h3m-9 6h4" stroke="#24415b" stroke-width="2"/>')
+                 '<path d="M22 11h68v8H22Z" fill="#4e395b"/><path d="M26 15h3m3 0h3" stroke="#edd6f1"/>'
+                 '<path d="M43 48V31l7 5 7-2 6 2 7-5v17l-7 4H50Z" fill="#fcf4eb"/>'
+                 '<path d="M50 41h3m8 0h3m-9 6h4" stroke="#483447" stroke-width="2"/>')
     c.add(f'<g transform="translate({x} {y}) scale({scale})">'
-          f'<rect x=".5" y=".5" width="111" height="69" fill="#102741" stroke="{t["rule2"]}"/>'
-          f'<path d="M1 51L81 1h30v13L24 69H1Z" fill="#20496a" opacity=".65"/>{scene}</g>')
+          f'<rect x=".5" y=".5" width="111" height="69" fill="{ground}" stroke="{t["rule2"]}"/>'
+          f'<path d="M1 51L81 1h30v13L24 69H1Z" fill="{pane}" opacity=".8"/>{scene}</g>')
 
 
 def build_project(f: Fonts, t: dict, project: dict, live: dict, width: int) -> str:
@@ -918,14 +1074,20 @@ def build_log(f: Fonts, t: dict, cfg: dict, live: dict, width: int) -> str | Non
     compact = width == COMPACT
     login = cfg["links"]["github"]
     y = 0
+    previous_stop = None
     for event in entries:
         owner, name = event["repo"].split("/", 1)
         repo_label = name if owner == login else event["repo"]
         text = event["text"] if f.sans.supports(event["text"]) else event["fallback"]
         x = 32 if compact else 144
         right = width - 22
-        c.add(c.hrule(y, t["rule"], 14, right))
-        c.add(f'<rect x="14" y="{y + 20}" width="6" height="6" fill="{t["accent"]}"/>')
+        c.add(c.hrule(y, t["rule"], 32, right))
+        stop = y + 22
+        if previous_stop is not None:
+            c.add(f'<path d="M16 {previous_stop + 4}V{stop - 4}" stroke="{t["rule2"]}" stroke-width="1.5"/>')
+        dot = t["accent"] if previous_stop is None else t["surface"]
+        c.add(f'<circle cx="16" cy="{stop}" r="4" fill="{dot}" stroke="{t["accent"]}" stroke-width="1.5"/>')
+        previous_stop = stop
         c.add(c.text(f.sans_medium, pretty_date(event["date"], year=False), 32, y + 27, 14, t["muted"],
                      features=TABULAR))
         kind = event["kind"]
@@ -1050,25 +1212,42 @@ def main() -> None:
     refresh_snapshot(cfg["links"]["github"])
 
     files = {"title.svg": build_title(fonts, cfg["identity"])}
-    for i, section in enumerate(cfg["sections"], start=1):
-        if section["id"] == "log":
-            files["backlog.svg"] = build_backlog_scene(fonts, section, i)
-        for theme, palette in THEMES.items():
-            files[f"menu-{section['id']}-{theme}.svg"] = build_menu_entry(fonts, palette, section["menu"])
-            if section["id"] != "log":
-                files[f"label-{section['id']}-{theme}.svg"] = build_label(fonts, palette, section, i)
-    for theme_name, t in THEMES.items():
-        sky = build_sky(fonts, t, live)
+    number = 0
+    for section in cfg["sections"]:
+        key = section["id"]
+        if key != "snapshot":
+            number += 1
+        if key == "log":
+            files["backlog.svg"] = build_backlog_scene(fonts, section, number)
+        for theme in THEMES:
+            palette = chapter_palette(key, theme)
+            files[f"menu-{key}-{theme}.svg"] = build_menu_entry(fonts, palette, section)
+            if key == "log":
+                continue
+            for width, variant in LAYOUTS:
+                if key == "snapshot":
+                    label = build_snapshot_label(fonts, palette, section, width)
+                elif section.get("artwork"):
+                    label = build_scene_label(fonts, palette, section, number, width)
+                else:
+                    label = build_data_label(fonts, palette, section, number, width)
+                files[f"label-{key}{variant}-{theme}.svg"] = label
+    for theme_name in THEMES:
+        activity = chapter_palette("activity", theme_name)
+        research = chapter_palette("research", theme_name)
+        work = chapter_palette("work", theme_name)
+        log_palette = chapter_palette("log", theme_name)
+        sky = build_sky(fonts, activity, live)
         if sky:
             files[f"sky-{theme_name}.svg"] = sky
-        for width, variant in ((W, ""), (COMPACT, "-compact")):
+        for width, variant in LAYOUTS:
             suffix = f"{variant}-{theme_name}.svg"
-            files["interests" + suffix] = build_interests(fonts, t, cfg, width)
-            files["dossier" + suffix] = build_dossier(fonts, t, cfg, live, phase, width)
-            if log := build_log(fonts, t, cfg, live, width):
+            files["interests" + suffix] = build_interests(fonts, research, cfg, width)
+            files["dossier" + suffix] = build_dossier(fonts, activity, cfg, live, phase, width)
+            if log := build_log(fonts, log_palette, cfg, live, width):
                 files["log" + suffix] = log
             for i, project in enumerate(cfg["projects"], start=1):
-                files[f"project-{i}" + suffix] = build_project(fonts, t, project, live, width)
+                files[f"project-{i}" + suffix] = build_project(fonts, work, project, live, width)
     written = 0
     for name, content in files.items():
         path = ASSET_DIR / name

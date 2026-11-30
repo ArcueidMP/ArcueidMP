@@ -56,18 +56,27 @@ status = "PROTOTYPE"
 preview = "sprite"
 
 # ---------------------------------------------------------------------------
-# Chapter names pair Japanese Mincho with the English navigation labels.
+# The snapshot precedes the numbered chapters.
+[[sections]]
+id = "snapshot"
+menu = "Stats"
+japanese = "統計"
+heading = "GitHub snapshot"
+
 [[sections]]
 id = "research"
 menu = "Research"
 japanese = "研究"
 heading = "Research interests"
+artwork = "tohno-dusk.jpg"
 
 [[sections]]
 id = "work"
 menu = "Projects"
 japanese = "制作記録"
 heading = "Featured projects"
+artwork = "chapel-glass.jpg"
+art_side = "left"
 
 [[sections]]
 id = "log"
@@ -86,9 +95,3 @@ id = "relief"
 menu = "Map"
 japanese = "立体地図"
 heading = "Contribution map"
-
-[[sections]]
-id = "snapshot"
-menu = "Stats"
-japanese = "統計"
-heading = "GitHub snapshot"
