@@ -1,16 +1,11 @@
 #!/usr/bin/env python3
 """Build the SVG assets for the ArcueidMP profile README.
 
-GitHub READMEs allow no CSS and no web fonts, so every piece of text here is
-shaped with HarfBuzz and written out as vector outlines in Source Serif 4 and
-Inter, with Shippori Mincho for the Japanese seal and epigraph. Each glyph outline is defined once
-per asset and placed with <use>, which keeps the files small. Every asset is
-emitted twice, for GitHub's light and dark colour schemes, and the README
-switches between them with <picture>.
-
-The hero carries a faceted glass moon, shaded to the real phase of the moon on
-the (UTC) build day and turning vermilion on the night of a full moon. Its
-perpetual motion is CSS inside the SVG, so prefers-reduced-motion stills it.
+The title and Backlog spreads embed the fan illustrations in art/ so GitHub can
+serve each scene as one self-contained image. Text is shaped with HarfBuzz in
+Source Serif 4, Inter and Shippori Mincho. Repeated glyphs reuse one outline.
+The information panels have light and dark palettes and compact reading layouts.
+The glass moon beside the calendar follows the phase on the UTC build day.
 
 Live numbers (repository stars, languages, contributions, the year's daily
 contribution counts, recent public commits and merged pull requests) come
@@ -24,6 +19,7 @@ Usage:  python scripts/build.py            # edit profile.toml first
 """
 from __future__ import annotations
 
+import base64
 import datetime as dt
 import json
 import math
@@ -50,34 +46,28 @@ FONT_DIR = ROOT / "scripts" / "fonts"
 ASSET_DIR = ROOT / "assets"
 DATA_FILE = ROOT / "data" / "live.json"
 
-W = 880          # design width of every asset; the README scales them to 100%
+W = 880          # design width of a full spread
+COMPACT = 400    # reading width for phones
 PAD = 40         # horizontal gutter
 RIGHT = W - PAD  # right edge for right-aligned text
 LOG_ROWS = 4     # entries shown in the recent-activity ledger
 
-# Colour tokens: warm paper / night indigo with a blue accent, in light and dark.
-# Vermilion ("red") is kept for things that are happening now: the moon, today
-# in the calendar, active projects; the seal beside the handle is the one
-# fixed exception. The hero panel runs from bg to bg2; the
-# glass moon is shaded through the four-stop "glass" ramp ("glass_full" on the
-# night of a full moon), with facet edges, rim and cracks drawn in their tokens.
+# Ice-blue menus, luminous cyan selection lines and the carmine of the current day.
 THEMES = {
     "light": {
-        "bg": "#f6f3ec", "bg2": "#f1ece2", "surface": "#fffdf8", "text": "#17191d", "soft": "#33373c",
-        "muted": "#5a5d60", "accent": "#244a91", "label": "#244a91",
-        "rule": "#d5cec1", "rule2": "#aaa397", "red": "#c4382c",
-        "card_op": 0.72, "card_stroke": "#d5cec1", "card_stroke_op": 1,
-        "glass": ["#c3cfe6", "#d9e1f0", "#ecf0f8", "#fbfcfe"],
+        "bg": "#eff7fc", "bg2": "#e1f1fa", "surface": "#f8fcff", "text": "#122d47", "soft": "#294761",
+        "muted": "#445e75", "accent": "#006e89", "label": "#0b537d",
+        "rule": "#c2dce9", "rule2": "#82b3c8", "red": "#ab3050",
+        "glass": ["#6490bd", "#86c6e4", "#c6f0fc", "#f8feff"],
         "glass_full": ["#ecc9c0", "#f3dad3", "#f9ebe7", "#fffaf8"],
         "facet": "#244a91", "facet_op": 0.34, "rim": "#244a91", "rim_op": 0.75, "crack": "#244a91",
         "glow_op": 0.10, "night": False,
     },
     "dark": {
-        "bg": "#0b1022", "bg2": "#141b31", "surface": "#121a30", "text": "#eae7e0", "soft": "#c9c6c0",
-        "muted": "#a09d97", "accent": "#8fb2ee", "label": "#b3cbf5",
-        "rule": "#33343b", "rule2": "#6a6d79", "red": "#e5573f",
-        "card_op": 0.62, "card_stroke": "#b3cbf5", "card_stroke_op": 0.28,
-        "glass": ["#1d3768", "#4369ad", "#94b6ef", "#eef4ff"],
+        "bg": "#071528", "bg2": "#102b49", "surface": "#0c2037", "text": "#eefaff", "soft": "#c2d9e9",
+        "muted": "#9fb9d2", "accent": "#6de5fa", "label": "#9aeafe",
+        "rule": "#24455e", "rule2": "#416b84", "red": "#ff8296",
+        "glass": ["#123566", "#237caa", "#8ddfff", "#edfcff"],
         "glass_full": ["#4a1a1d", "#9c3328", "#e5704f", "#ffe2d8"],
         "facet": "#d6e4ff", "facet_op": 0.16, "rim": "#cfe0ff", "rim_op": 0.4, "crack": "#eef4ff",
         "glow_op": 0.34, "night": True,
@@ -238,32 +228,14 @@ class Canvas:
     def hrule(y: float, colour: str, x1: float = PAD, x2: float = RIGHT, width: float = 1) -> str:
         return f'<rect x="{num(x1)}" y="{num(y)}" width="{num(x2 - x1)}" height="{num(width)}" fill="{colour}"/>'
 
-    @staticmethod
-    def accent_rule(x: float, y: float, colour: str, animate: bool = False) -> str:
-        """The short 32px accent line that precedes every eyebrow."""
-        anim = ""
-        if animate:
-            anim = ('<animate attributeName="width" values="0;32" dur="0.8s" begin="0s" fill="freeze" '
-                    'calcMode="spline" keySplines="0.2 0.7 0.2 1"/>')
-        return f'<rect x="{num(x)}" y="{num(y)}" width="32" height="2" fill="{colour}">{anim}</rect>'
-
-    @staticmethod
-    def fade(markup: str, delay: float) -> str:
-        """Fade a group in with no flash-before-start: begin at 0 and hold 0 until `delay`."""
-        total = delay + 0.7
-        k = delay / total
-        return (f'<g opacity="1"><animate attributeName="opacity" values="0;0;1" keyTimes="0;{k:.3f};1" '
-                f'dur="{total:.2f}s" begin="0s" fill="freeze" calcMode="spline" '
-                f'keySplines="0 0 1 1;0.2 0.7 0.2 1"/>{markup}</g>')
-
     # -- output -------------------------------------------------------------
-    def render(self, height: float, title: str, bg: str | None = None) -> str:
-        rect = f'<rect width="{W}" height="{num(height)}" fill="{bg}"/>' if bg else ""
+    def render(self, height: float, title: str, bg: str | None = None, width: int = W) -> str:
+        rect = f'<rect width="{width}" height="{num(height)}" fill="{bg}"/>' if bg else ""
         defs = "".join(d for d in self.defs.values() if d) + "".join(self.extra_defs)
         css = f"<style>{''.join(self.css)}</style>" if self.css else ""
         return (
-            f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{num(height)}" '
-            f'viewBox="0 0 {W} {num(height)}" role="img" aria-label="{escape(title)}">'
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{num(height)}" '
+            f'viewBox="0 0 {width} {num(height)}" role="img" aria-label="{escape(title)}">'
             f"<title>{escape(title)}</title>{css}<defs>{defs}</defs>{rect}{''.join(self.body)}</svg>\n"
         )
 
@@ -443,9 +415,11 @@ def refresh_snapshot(login: str) -> None:
         variants = {}
         try:
             for theme, path in paths.items():
-                query = {"username": login, **options}
-                if theme == "dark":
-                    query["theme"] = "calm"
+                palette = THEMES[theme]
+                query = {"username": login, **options, "border_radius": 1,
+                         "bg_color": palette["surface"][1:], "text_color": palette["text"][1:],
+                         "title_color": palette["label"][1:], "icon_color": palette["accent"][1:],
+                         "border_color": palette["rule2"][1:], "ring_color": palette["accent"][1:]}
                 with urllib.request.urlopen(f"{api}{route}?{urlencode(query)}", timeout=20) as response:
                     svg = response.read().decode("utf-8").strip()
                 root = ElementTree.fromstring(svg)
@@ -707,212 +681,264 @@ def draw_moon(c: Canvas, cx: float, cy: float, phase: dict) -> str:
 
 
 def sky_backdrop(c: Canvas, height: float) -> None:
-    """The panel shared by the hero and the calendar: a night gradient, or warm paper with a little grain."""
     t = c.t
-    c.define(f'<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{t["bg"]}"/>'
+    c.define(f'<linearGradient id="sky" x2="0" y2="1"><stop stop-color="{t["bg"]}"/>'
              f'<stop offset="1" stop-color="{t["bg2"]}"/></linearGradient>')
     c.add(f'<rect width="{W}" height="{num(height)}" fill="url(#sky)"/>')
-    if not t["night"]:
-        c.define('<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="9" '
-                 'stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0.35 0 0 0 0 0.3 0 0 0 0 0.22 0 0 0 0.09 0"/></filter>')
-        c.add(f'<rect width="{W}" height="{num(height)}" filter="url(#grain)"/>')
 
 
-def build_hero(f: Fonts, t: dict, cfg: dict, live: dict, phase: dict) -> str:
+def selection_line(c: Canvas, x: int, y: int, length: int, colour: str) -> None:
+    """The fine cyan highlight running through a selected menu entry."""
+    c.define(f'<linearGradient id="selection"><stop stop-color="{colour}"/>'
+             f'<stop offset=".55" stop-color="{colour}" stop-opacity=".7"/>'
+             f'<stop offset="1" stop-color="{colour}" stop-opacity="0"/></linearGradient>')
+    c.add(f'<rect x="{x}" y="{y - 2}" width="{length}" height="5" fill="url(#selection)" opacity=".12"/>'
+          f'<rect x="{x}" y="{y}" width="{length}" height="1" fill="url(#selection)"/>'
+          f'<path d="M{x - 6} {y}l5 -1 1 -6 1 6 7 1 -7 1 -1 5 -1 -5Z" fill="{colour}"/>')
+
+
+def scene_canvas(f: Fonts, artwork: str, height: int, text_on_right: bool = False) -> Canvas:
+    # An SVG used as an <img> cannot fetch a sibling image. Embed the compressed
+    # illustration once in each static scene, independently of the daily statistics.
+    c = Canvas(f, THEMES["dark"])
+    jpeg = base64.b64encode((ROOT / "art" / artwork).read_bytes()).decode("ascii")
+    c.add(f'<image width="{W}" height="{height}" preserveAspectRatio="xMidYMid slice" '
+          f'href="data:image/jpeg;base64,{jpeg}"/>')
+    start, end = ("100%", "0%") if text_on_right else ("0%", "100%")
+    c.define(f'<linearGradient id="shade" x1="{start}" x2="{end}">'
+             '<stop stop-color="#020c1c" stop-opacity=".76"/>'
+             '<stop offset=".43" stop-color="#041127" stop-opacity=".47"/>'
+             '<stop offset=".68" stop-color="#041127" stop-opacity="0"/></linearGradient>')
+    c.add(f'<rect width="{W}" height="{height}" fill="url(#shade)"/>')
+    return c
+
+
+def build_title(f: Fonts, identity: dict) -> str:
+    height = 362
+    c = scene_canvas(f, "souya-night.jpg", height)
+    x = 42
+    c.add(c.eyebrow(identity["eyebrow"], x, 47, "#c3eafb", size=13))
+    c.add(c.text(f.mincho, identity["epigraph_ja"], x, 122, 28, "#ccefff", tracking=.18))
+    c.add(c.text(f.display, identity["name"], x - 3, 205, 83, "#ffffff", tracking=-.045))
+    selection_line(c, x + 1, 225, 400, "#85e8fc")
+    c.add(c.text(f.serif_regular, identity["epigraph_en"], x, 262, 20, "#deeffc"))
+    for i, line in enumerate(identity["tagline"]):
+        c.add(c.text(f.sans, line, x, 302 + 21 * i, 15, "#cee1f2"))
+    return c.render(height, f'{identity["name"]} — {identity["epigraph_en"]}. Arcueid over the city at night.')
+
+
+def build_backlog_scene(f: Fonts, chapter: dict, number: int) -> str:
+    height = 285
+    c = scene_canvas(f, "morning-train.jpg", height, text_on_right=True)
+    x = 510
+    c.add(c.text(f.serif_regular, f"{number:02d} /", x, 91, 23, "#a1e9fa"))
+    c.add(c.text(f.mincho, chapter["japanese"], x + 57, 91, 24, "#def7ff", tracking=.12))
+    c.add(c.text(f.display, chapter["heading"], x - 2, 165, 63, "#ffffff", tracking=-.035))
+    selection_line(c, x, 183, 287, "#85e8fc")
+    c.add(c.text(f.sans_medium, "Recent public activity", x, 216, 17, "#e3f2fa"))
+    return c.render(height, "Backlog — recent public activity. Ciel on the morning train.")
+
+
+def build_label(f: Fonts, t: dict, section: dict, number: int) -> str:
     c = Canvas(f, t)
-    H = 300
-    ident, doss = cfg["identity"], cfg["dossier"]
-    mx, my = 548, 150                  # moon centre, between the tagline and the card
-    cx, cy, cw, ch = 606, 40, 234, 222  # the card, laid over the moon's right limb
+    # The game pairs a chapter number and Mincho title in a shallow glass band.
+    start = "#0b3251" if t["night"] else "#d7f1f8"
+    c.define(f'<linearGradient id="band"><stop stop-color="{start}"/>'
+             f'<stop offset=".66" stop-color="{t["surface"]}"/>'
+             f'<stop offset="1" stop-color="{t["bg2"]}"/></linearGradient>')
+    c.add(f'<rect width="{W}" height="69" fill="url(#band)"/>')
+    c.add(c.text(f.display, f"{number:02d}", 25, 47, 34, t["label"], features=TABULAR))
+    c.add(f'<path d="M76 48l15 -28" fill="none" stroke="{t["accent"]}" stroke-width="1.4"/>')
+    c.add(c.text(f.mincho_bold, section["japanese"], 108, 46, 28, t["text"], tracking=.055))
+    c.add(c.text(f.serif_regular, section["heading"], W - 28, 47, 30, t["text"], anchor="end"))
+    selection_line(c, 27, 65, W - 40, t["accent"])
+    return c.render(69, f'{number:02d} / {section["japanese"]} — {section["heading"]}')
 
-    sky_backdrop(c, H)
-    if t["night"]:  # a few faint stars, kept clear of the moon and the card
-        rnd = random.Random(3)
-        stars = []
-        for i in range(70):
-            x, y = rnd.uniform(8, W - 8), rnd.uniform(8, H - 8)
-            size, alpha = rnd.choice((0.6, 0.8, 1.1)), rnd.uniform(0.12, 0.55)
-            dur, delay = rnd.uniform(3, 6), rnd.uniform(0, 3)
-            if math.dist((x, y), (mx, my)) < MOON["r"] * 1.35 or (cx - 6 < x < cx + cw + 6 and cy - 6 < y < cy + ch + 6):
-                continue
-            tw = f' class="tw" style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s"' if i % 9 == 0 else ""
-            stars.append(f'<circle{tw} cx="{num(x, 1)}" cy="{num(y, 1)}" r="{size}" fill="#dfe8ff" opacity="{alpha:.2f}"/>')
-        c.add("".join(stars))
-    c.add(c.fade(draw_moon(c, mx, my, phase), 0.15))
 
-    # Left column: accent rule, eyebrow, handle, tagline.
-    c.add(c.accent_rule(PAD, 44, t["accent"], animate=True))
-    c.add(c.fade(c.eyebrow(ident["eyebrow"], PAD, 70, t["label"]), 0.10))
-    c.add(c.fade(c.text(f.display, ident["name"], PAD - 2, 142, 62, t["text"]), 0.22))
-    lines = ident["tagline"]
-    c.add(c.fade("".join(c.text(f.serif_regular, line, PAD, 186 + i * 28, 21, t["soft"])
-                         for i, line in enumerate(lines)), 0.34))
+def build_menu_entry(f: Fonts, t: dict, label: str) -> str:
+    # Each entry is a separate image inside a real README link, including on touch screens.
+    c = Canvas(f, t)
+    c.add(c.text(f.serif_regular, label, 48, 26, 18, t["text"], anchor="middle"))
+    selection_line(c, 9, 34, 82, t["accent"])
+    return c.render(42, label, width=96)
 
-    # A vermilion seal pressed beside the handle, its edge roughened like a stamp.
-    ink = t["bg"] if t["night"] else "#fff8f0"
-    sx = PAD - 2 + f.display.width(ident["name"], 62) + 22
-    c.define('<filter id="stamp" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" '
-             'baseFrequency="0.9" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.8"/></filter>')
-    c.add(c.fade(f'<g transform="translate({num(sx)} 104) rotate(-5)" filter="url(#stamp)">'
-                 f'<rect width="32" height="32" rx="3" fill="{t["red"]}" fill-opacity="0.92"/>'
-                 f'<rect x="3" y="3" width="26" height="26" rx="1.5" fill="none" stroke="{ink}" stroke-opacity="0.85"/>'
-                 f'{c.text(f.mincho_bold, ident["seal"], 16, 23.6, 20, ink, anchor="middle")}</g>', 0.5))
-    # The epigraph: Japanese in Mincho, its English gloss in the serif.
-    ja = c.text(f.mincho, ident["epigraph_ja"], PAD, 258, 13, t["muted"], tracking=0.2, features={"palt": True})
-    gx = PAD + f.mincho.width(ident["epigraph_ja"], 13, 0.2, {"palt": True}) + 12
-    c.add(c.fade(ja + c.text(f.serif_regular, ident["epigraph_en"], gx, 258, 13.5, t["muted"]), 0.6))
 
-    # Right column: a frosted-glass card of public GitHub numbers. The moon behind
-    # it is redrawn blurred inside the card's outline, then veiled by the surface.
-    c.define(f'<clipPath id="card"><rect x="{cx}" y="{cy}" width="{cw}" height="{ch}" rx="2"/></clipPath>')
-    c.define('<filter id="frost" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>')
-    card = ['<g clip-path="url(#card)"><g filter="url(#frost)"><use href="#moon"/></g></g>',
-            f'<rect x="{cx}" y="{cy}" width="{cw}" height="{ch}" rx="2" fill="{t["surface"]}" '
-            f'fill-opacity="{t["card_op"]}" stroke="{t["card_stroke"]}" stroke-opacity="{t["card_stroke_op"]}"/>']
-    ix, iy = cx + 20, cy + 32
-    card.append(c.eyebrow(doss["eyebrow"], ix, iy, t["muted"], size=10))
-    card.append(c.text(f.serif, doss["title"], ix, iy + 26, 16, t["text"]))
-    card.append(c.text(f.sans, doss["detail"], ix, iy + 46, 12, t["muted"]))
-    card.append(c.hrule(iy + 60, t["rule"], ix, cx + cw - 20))
+def build_dossier(f: Fonts, t: dict, cfg: dict, live: dict, phase: dict, width: int) -> str:
+    c = Canvas(f, t)
+    compact = width == COMPACT
+    mx, my = (58, 63) if compact else (89, 81)
+    scale = .46 if compact else .61
+    c.add(f'<g transform="translate({mx} {my}) scale({scale})">{draw_moon(c, 0, 0, phase)}</g>')
+    x = 123 if compact else 183
+    c.add(c.eyebrow("Lunar phase", x, my - 28, t["label"], size=11))
+    c.add(c.text(f.serif, phase["name"], x, my + 3, 23 if compact else 27, t["text"]))
+    moon_detail = f'{round(phase["lit"] * 100)}% illuminated · {pretty_date(utc_today().isoformat(), year=False)} UTC'
+    c.add(c.text(f.sans, moon_detail, x, my + 26, 14, t["soft"], features=TABULAR))
 
     gh = live.get("github_user") or {}
-    contrib = live.get("contributions") or {}
-    rows = [("Repositories", f"{gh['public_repos']} public · {gh['stars']} stars" if gh else "—"),
-            ("Languages", " · ".join(gh.get("languages", [])[:3]) or "—")]
-    if contrib.get("total") is not None:
-        rows.append(("Past year", f"{contrib['total']:,} contributions"))
-    rows.append(("Moon", f"{phase['name']} · {round(phase['lit'] * 100)}%"))
-    rows.append(("Synced", pretty_date(live["changed_at"])))
-    ry = iy + 82
-    for label, value in rows:
-        card.append(c.eyebrow(label, ix, ry, t["muted"], size=9.5))
-        colour = t["red"] if label == "Moon" else t["text"]
-        card.append(c.text(f.sans_medium, value, cx + cw - 20, ry, 12.5, colour, anchor="end", features=TABULAR))
-        ry += 22
-    c.add(c.fade("".join(card), 0.30))
-
-    return c.render(H, f"{ident['name']} — {' '.join(lines)}")
-
-
-def shard_glyph(x: float, y: float, colour: str) -> str:
-    """A small two-faceted piece of glass plus a short rule: the mark before each section label.
-    One face is lit and one is in shade, which keeps it reading as glass rather than an arrow."""
-    lit = [(0, 5), (5, 0), (7, 10)]
-    shade = [(5, 0), (12, 3.5), (7, 10)]
-    return (f'<path d="{poly_path(lit, x, y)}" fill="{colour}"/>'
-            f'<path d="{poly_path(shade, x, y)}" fill="{colour}" fill-opacity="0.5"/>'
-            f'<rect x="{num(x + 18)}" y="{num(y + 4.25)}" width="18" height="1.5" fill="{colour}" fill-opacity="0.6"/>')
+    contrib = (live.get("contributions") or {}).get("total")
+    metrics = []
+    if gh:
+        metrics.append(f'{gh["public_repos"]} public repos · {gh["stars"]} stars')
+    if contrib is not None:
+        metrics.append(f"{contrib:,} contributions in the past year")
+    if gh.get("languages"):
+        metrics.append(" · ".join(gh["languages"][:3]))
+    if compact:
+        x, y = 22, 157
+        c.add(c.hrule(125, t["rule2"], 22, width - 22))
+    else:
+        x, y = 484, 46
+        c.add(f'<path d="M454 25v111" stroke="{t["rule2"]}"/>')
+    c.add(c.text(f.serif, cfg["dossier"]["title"], x, y, 23, t["text"]))
+    for i, line in enumerate(metrics):
+        c.add(c.text(f.sans, line, x, y + 26 + i * 20, 15, t["soft"]))
+    synced = "Synced " + pretty_date(live["changed_at"])
+    c.add(c.text(f.sans, synced, x, y + 29 + len(metrics) * 20, 12, t["muted"]))
+    return c.render(y + 46 + len(metrics) * 20, f'{phase["name"]}, {moon_detail}. ' + ". ".join(metrics),
+                    t["surface"], width)
 
 
-def build_label(f: Fonts, t: dict, section: dict) -> str:
+def build_interests(f: Fonts, t: dict, cfg: dict, width: int) -> str:
+    """Lay out the three research interests as branches of one route."""
     c = Canvas(f, t)
-    c.add(shard_glyph(PAD, 10, t["accent"]))
-    c.add(c.eyebrow(section["eyebrow"], PAD, 40, t["label"]))
-    # heading sits in the second column, but never closer than 36px to a long eyebrow
-    x = max(220, PAD + f.sans_bold.width(section["eyebrow"].upper(), 11.5, 0.13) + 36)
-    c.add(c.text(f.serif, section["heading"], x, 44, 28, t["text"]))
-    return c.render(60, f"{section['eyebrow']} — {section['heading']}")
-
-
-def build_interests(f: Fonts, t: dict, cfg: dict) -> str:
-    """Interests in equal columns. An interest is a title, or a table with a title and a
-    note set on the line below it; long titles wrap to two lines, and the section grows
-    to the tallest column so the rule and related interests stay clear."""
-    c = Canvas(f, t)
-    LINE = 28
-    items = [{"title": it} if isinstance(it, str) else it for it in cfg["research"]["interests"]]
-    gap = 24
-    col = (W - 2 * PAD - gap * (len(items) - 1)) / len(items)
-    blocks = [(f.serif.wrap(it["title"], 23, col), it.get("note")) for it in items]
-    extra = LINE * (max(len(lines) + bool(note) for lines, note in blocks) - 1)
-    for i, (lines, note) in enumerate(blocks):
-        x = PAD + i * (col + gap)
-        c.add(c.hrule(8, t["rule2"], x, x + col))
-        c.add(c.text(f.sans_medium, f"{i + 1:02d}", x, 34, 11, t["accent"]))
+    items = [item if isinstance(item, dict) else {"title": item} for item in cfg["research"]["interests"]]
+    compact = width == COMPACT
+    pad = 22 if compact else 36
+    col = (width - 2 * pad) / max(len(items), 1)
+    bottom = 22
+    branch_y = 15
+    if items and not compact:
+        c.add(f'<path d="M{pad - 12} {branch_y}H{num(pad + (len(items) - 1) * col)}" stroke="{t["rule2"]}"/>')
+    for i, item in enumerate(items):
+        x = pad if compact else pad + col * i
+        y = bottom if compact else 25
+        c.add(f'<path d="M{num(x)} {branch_y}V{y}" stroke="{t["rule2"]}"/>')
+        c.add(f'<rect x="{num(x - 4)}" y="{y - 4}" width="8" height="8" '
+              f'fill="{t["surface"]}" stroke="{t["accent"]}" stroke-width="1.4"/>')
+        tx = x + 22 if compact else x
+        baseline = y + 7 if compact else y + 37
+        lines = f.serif.wrap(item["title"], 22, width - tx - pad if compact else col - 18)
         for j, line in enumerate(lines):
-            c.add(c.text(f.serif, line, x, 66 + j * LINE, 23, t["text"]))
-        if note:  # on the baseline of a wrapped title's second line
-            c.add(c.text(f.sans, note, x, 66 + len(lines) * LINE, 13.5, t["soft"]))
-    c.add(c.hrule(96 + extra, t["rule"]))
-    c.add(c.eyebrow("Related interests", PAD, 128 + extra, t["muted"], size=10))
-    x = 220
-    for item in cfg["research"]["related"]:
-        c.add(c.text(f.serif_regular, item, x, 130 + extra, 16, t["soft"]))
-        x += f.serif_regular.width(item, 16) + 32
-    names = [it["title"] + (f" ({it['note']})" if it.get("note") else "") for it in items]
-    return c.render(150 + extra, "Research interests: " + ", ".join(names))
+            c.add(c.text(f.serif, line, tx, baseline + 25 * j, 22, t["text"]))
+        end = baseline + (len(lines) - 1) * 25
+        if note := item.get("note"):
+            end += 22
+            c.add(c.text(f.sans, note, tx, end, 15, t["soft"]))
+        if compact:
+            branch_y = y
+        bottom = max(bottom, end + 24)
+    c.add(c.hrule(bottom, t["rule"], pad, width - pad))
+    c.add(c.eyebrow("Related", pad, bottom + 26, t["label"], size=11))
+    related = "  ·  ".join(cfg["research"]["related"])
+    tx = pad if compact else pad + 100
+    lines = f.sans.wrap(related, 16, width - tx - pad)
+    by = bottom + (51 if compact else 26)
+    for i, line in enumerate(lines):
+        c.add(c.text(f.sans, line, tx, by + 21 * i, 16, t["soft"]))
+    title = ", ".join(item["title"] for item in items)
+    return c.render(by + 20 + 21 * (len(lines) - 1), f"Research interests — {title}. Related to {related}.",
+                    t["surface"], width)
 
 
-def build_project(f: Fonts, t: dict, index: int, project: dict, live: dict, last: bool) -> str:
-    """One project row. Rows share rules: each draws only its top rule, and the last
-    one also closes the list, so stacked cards never show a doubled line."""
+def scene_thumbnail(c: Canvas, kind: str, x: int, y: int, scale: float) -> None:
+    """A small project-specific scene, like a selectable thumbnail in the flowchart."""
+    t = c.t
+    if kind == "document":
+        scene = ('<path d="M28 9h48l9 9v43H28Z" fill="#ddeef6"/><path d="M76 9v10h9" fill="#73a0ba"/>'
+                 '<path d="M36 20h24v4H36Z" fill="#196086"/><path d="M36 31h39m-39 6h34m-34 10h39m-39 5h26" '
+                 'stroke="#608ba4" stroke-width="2"/>')
+    elif kind == "papers":
+        scene = ('<g fill="none" stroke="#78c7dc"><path d="M28 21h22l13 14h17M28 49h22l13-14"/>'
+                 '<path d="M14 12h21v16H14ZM14 42h21v16H14ZM78 27h20v16H78Z" fill="#153e5a"/></g>'
+                 '<path d="M18 17h12m-12 4h9m-9 26h12m-12 4h9m53-18h11m-11 4h7" stroke="#cbeefa"/>'
+                 '<circle cx="63" cy="35" r="3.5" fill="#b5f4ff"/>')
+    else:
+        c.define('<pattern id="checker" width="12" height="12" patternUnits="userSpaceOnUse">'
+                 '<rect width="12" height="12" fill="#54778f"/><path d="M0 0h6v6H0Zm6 6h6v6H6Z" fill="#7290a1"/></pattern>')
+        scene = ('<rect x="22" y="11" width="68" height="48" rx="2" fill="url(#checker)"/>'
+                 '<path d="M22 11h68v8H22Z" fill="#274b65"/><path d="M26 15h3m3 0h3" stroke="#a2e7f4"/>'
+                 '<path d="M43 48V31l7 5 7-2 6 2 7-5v17l-7 4H50Z" fill="#eff9ff"/>'
+                 '<path d="M50 41h3m8 0h3m-9 6h4" stroke="#24415b" stroke-width="2"/>')
+    c.add(f'<g transform="translate({x} {y}) scale({scale})">'
+          f'<rect x=".5" y=".5" width="111" height="69" fill="#102741" stroke="{t["rule2"]}"/>'
+          f'<path d="M1 51L81 1h30v13L24 69H1Z" fill="#20496a" opacity=".65"/>{scene}</g>')
+
+
+def build_project(f: Fonts, t: dict, project: dict, live: dict, width: int) -> str:
     c = Canvas(f, t)
-    LINE = 19
+    compact = width == COMPACT
+    pad = 20 if compact else 30
+    title_x = 101 if compact else 172
+    title_size = 21 if compact else 27
+    right = width - pad
+    status = project.get("status", "")
+    title_space = right - title_x - (0 if compact or not status else f.sans_bold.width(status, 12, .13) + 28)
+    titles = f.serif.wrap(project["title"], title_size, title_space)
+    title_y = 37 if compact else 43
+    for i, line in enumerate(titles):
+        c.add(c.text(f.serif, line, title_x, title_y + 25 * i, title_size, t["text"]))
+    scene_thumbnail(c, project.get("preview", "document"), pad, 18, .60 if compact else 1)
+    x = pad if compact else title_x
+    y = max(85, title_y + 25 * len(titles) + 12) if compact else title_y + 28 + 25 * (len(titles) - 1)
+    body = f.sans.wrap(project["description"], 16, right - x, max_lines=5)
+    for i, line in enumerate(body):
+        c.add(c.text(f.sans, line, x, y + i * 22, 16, t["soft"]))
     repo = (live.get("repos") or {}).get(project["repo"], {})
-    lines = f.sans.wrap(project["description"], 13.5, 470)
-    H = 92 + LINE * (len(lines) - 1)
-    c.add(c.hrule(0, t["rule"]))
-    c.add(c.text(f.sans_medium, f"{index:02d}", PAD, 38, 11, t["accent"]))
-    c.add(c.text(f.serif, project["title"], 90, 40, 20, t["text"]))
-
-    # status pill, top right; an active project's pill carries a slowly pulsing vermilion dot
-    status = project.get("status", "").upper()
-    if status:
-        live_dot = status == "ACTIVE"
-        pw = f.sans_bold.width(status, 9.5, 0.13) + 20 + (12 if live_dot else 0)
-        px = RIGHT - pw
-        c.add(f'<rect x="{num(px)}" y="24" width="{num(pw)}" height="20" rx="2" fill="none" stroke="{t["rule2"]}"/>')
-        if live_dot:
-            c.style("@media (prefers-reduced-motion:no-preference){.pulse{animation:pulse 2.4s ease-in-out infinite}"
-                    "@keyframes pulse{50%{opacity:.25}}}")
-            c.add(f'<circle class="pulse" cx="{num(px + 13)}" cy="34" r="3" fill="{t["red"]}"/>')
-        c.add(c.eyebrow(status, px + (22 if live_dot else 10), 38, t["accent"], size=9.5))
-
-    # meta line, bottom right: language dot + language · stars · updated
     meta = []
     if repo.get("language"):
         meta.append(repo["language"])
     if "stars" in repo:
-        meta.append(f"{repo['stars']} stars")
+        meta.append(f'{repo["stars"]} stars')
     if repo.get("pushed_at"):
         meta.append("updated " + pretty_date(repo["pushed_at"]))
-    meta_text = " · ".join(meta)
-    if meta_text:
-        meta_w = f.sans.width(meta_text, 12, features=TABULAR)
-        c.add(c.text(f.sans, meta_text, RIGHT, 66, 12, t["muted"], anchor="end", features=TABULAR))
-        if repo.get("language"):
-            dot = LANG_COLOURS.get(repo["language"], t["muted"])
-            c.add(f'<circle cx="{num(RIGHT - meta_w - 12)}" cy="62" r="4.5" fill="{dot}"/>')
+    info_y = y + 22 * len(body) + 8
+    if meta:
+        colour = LANG_COLOURS.get(repo.get("language"), t["accent"])
+        c.add(f'<circle cx="{x + 4}" cy="{info_y - 4}" r="4" fill="{colour}"/>')
+        c.add(c.text(f.sans, " · ".join(meta), x + 16, info_y, 13.5, t["muted"], features=TABULAR))
+    if status:
+        sy = info_y + 23 if compact else title_y - 4
+        c.add(c.eyebrow(status, x if compact else right, sy, t["label"], size=11,
+                        anchor="start" if compact else "end"))
+    height = info_y + (42 if compact and status else 21)
+    rail = pad - 9
+    middle = 39 if compact else 53
+    c.add(f'<path d="M{rail} 0V{height}M{rail} {middle}h9" fill="none" stroke="{t["rule2"]}"/>'
+          f'<rect x="{rail - 2}" y="{middle - 2}" width="4" height="4" fill="{t["accent"]}"/>')
+    c.add(c.hrule(height - 1, t["rule2"], pad, right))
+    return c.render(height, f'{project["title"]} — {project["description"]}', t["surface"], width)
 
-    for j, line in enumerate(lines):
-        c.add(c.text(f.sans, line, 90, 66 + j * LINE, 13.5, t["soft"]))
-    if last:
-        c.add(c.hrule(H - 1, t["rule"]))
-    return c.render(H, f"{project['title']} — {project['description']}")
 
-
-def build_log(f: Fonts, t: dict, cfg: dict, live: dict) -> str | None:
-    """Recent public commits and merged pull requests, newest first."""
+def build_log(f: Fonts, t: dict, cfg: dict, live: dict, width: int) -> str | None:
     entries = (live.get("activity") or [])[:LOG_ROWS]
     if not entries:
         return None
     c = Canvas(f, t)
-    ROW = 66
+    compact = width == COMPACT
     login = cfg["links"]["github"]
-    for i, e in enumerate(entries):
-        top = i * ROW
-        owner, name = e["repo"].split("/", 1)
-        repo_label = name if owner == login else e["repo"]
-        text = e["text"] if f.sans.supports(e["text"]) else e["fallback"]
-        c.add(c.hrule(top, t["rule"]))
-        c.add(c.text(f.sans_medium, pretty_date(e["date"], year=False), PAD, top + 28, 12, t["muted"],
+    y = 0
+    for event in entries:
+        owner, name = event["repo"].split("/", 1)
+        repo_label = name if owner == login else event["repo"]
+        text = event["text"] if f.sans.supports(event["text"]) else event["fallback"]
+        x = 32 if compact else 144
+        right = width - 22
+        c.add(c.hrule(y, t["rule"], 14, right))
+        c.add(f'<rect x="14" y="{y + 20}" width="6" height="6" fill="{t["accent"]}"/>')
+        c.add(c.text(f.sans_medium, pretty_date(event["date"], year=False), 32, y + 27, 14, t["muted"],
                      features=TABULAR))
-        c.add(c.text(f.serif, repo_label, 130, top + 28, 17, t["text"]))
-        c.add(c.text(f.sans, f.sans.ellipsize(text, 13.5, 520), 130, top + 50, 13.5, t["soft"]))
-        c.add(c.text(f.sans, e["kind"], RIGHT, top + 28, 12, t["muted"], anchor="end"))
-    H = ROW * len(entries) + 1
-    c.add(c.hrule(H - 1, t["rule"]))
-    return c.render(H, "Recent public activity: " + "; ".join(f"{e['repo']}: {e['text']}" for e in entries))
+        kind = event["kind"]
+        c.add(c.text(f.sans, kind, right, y + 26, 13.5, t["label"], anchor="end"))
+        name_y = y + (55 if compact else 28)
+        name_space = right - x if compact else right - x - f.sans.width(kind, 13.5) - 24
+        c.add(c.text(f.serif, f.serif.ellipsize(repo_label, 20, name_space), x, name_y, 20, t["text"]))
+        lines = f.sans.wrap(text, 15.5, right - x, max_lines=3 if compact else 2)
+        for i, line in enumerate(lines):
+            c.add(c.text(f.sans, line, x, name_y + 25 + 21 * i, 15.5, t["soft"]))
+        y = name_y + 23 + 21 * len(lines)
+    return c.render(y, "Recent public activity — " + ". ".join(e["repo"] + " — " + e["text"] for e in entries),
+                    t["surface"], width)
 
 
 SKY_CSS = (
@@ -963,14 +989,14 @@ def build_sky(f: Fonts, t: dict, live: dict) -> str | None:
     for day, col, x, y, n in days:
         marks = columns.setdefault(col, [])
         if not n:
-            marks.append(f'<circle cx="{num(x, 1)}" cy="{num(y, 1)}" r="0.9" fill="{t["rule"] if night else "#ddd6c9"}"/>')
+            marks.append(f'<circle cx="{num(x, 1)}" cy="{num(y, 1)}" r="0.9" fill="{t["rule2"]}"/>')
             continue
         v = n / peak
         r = 1.4 + 4.2 * math.sqrt(v)
         if night:
             tw = f' class="tw" style="animation-delay:{(col % 5) * 0.7:.1f}s"' if n >= bright else ""
             marks.append(f'<circle{tw} cx="{num(x, 1)}" cy="{num(y, 1)}" r="{num(r * 2.6, 1)}" fill="url(#halo)"/>'
-                         f'<circle cx="{num(x, 1)}" cy="{num(y, 1)}" r="{num(r * 0.55, 1)}" fill="{ramp(["#8fb2ee", "#ffffff"], v + 0.3)}"/>')
+                         f'<circle cx="{num(x, 1)}" cy="{num(y, 1)}" r="{num(r * 0.55, 1)}" fill="{ramp([t["accent"], "#ffffff"], v + 0.3)}"/>')
             spark = "#eaf1ff"
         else:
             marks.append(f'<circle cx="{num(x, 1)}" cy="{num(y, 1)}" r="{num(r * 0.72, 1)}" fill="{t["accent"]}" '
@@ -1015,7 +1041,7 @@ def build_sky(f: Fonts, t: dict, live: dict) -> str | None:
 def main() -> None:
     cfg = tomllib.loads((ROOT / "profile.toml").read_text(encoding="utf-8"))
     fonts = Fonts()
-    japanese = cfg["identity"]["seal"] + cfg["identity"]["epigraph_ja"]
+    japanese = cfg["identity"]["epigraph_ja"] + "".join(s["japanese"] for s in cfg["sections"])
     if not (fonts.mincho.supports(japanese) and fonts.mincho_bold.supports(japanese)):
         sys.exit("profile.toml has Japanese the Mincho subset lacks; run: python scripts/prepare_fonts.py ShipporiMincho")
     live = fetch_live(cfg)
@@ -1023,34 +1049,35 @@ def main() -> None:
     ASSET_DIR.mkdir(exist_ok=True)
     refresh_snapshot(cfg["links"]["github"])
 
-    expected: set[str] = set()
-    written = 0
+    files = {"title.svg": build_title(fonts, cfg["identity"])}
+    for i, section in enumerate(cfg["sections"], start=1):
+        if section["id"] == "log":
+            files["backlog.svg"] = build_backlog_scene(fonts, section, i)
+        for theme, palette in THEMES.items():
+            files[f"menu-{section['id']}-{theme}.svg"] = build_menu_entry(fonts, palette, section["menu"])
+            if section["id"] != "log":
+                files[f"label-{section['id']}-{theme}.svg"] = build_label(fonts, palette, section, i)
     for theme_name, t in THEMES.items():
-        files = {
-            f"hero-{theme_name}.svg": build_hero(fonts, t, cfg, live, phase),
-            f"interests-{theme_name}.svg": build_interests(fonts, t, cfg),
-        }
-        log = build_log(fonts, t, cfg, live)
-        if log:
-            files[f"log-{theme_name}.svg"] = log
         sky = build_sky(fonts, t, live)
         if sky:
             files[f"sky-{theme_name}.svg"] = sky
-        for section in cfg["sections"]:
-            files[f"label-{section['id']}-{theme_name}.svg"] = build_label(fonts, t, section)
-        projects = cfg["projects"]
-        for i, project in enumerate(projects, start=1):
-            files[f"project-{i}-{theme_name}.svg"] = build_project(fonts, t, i, project, live,
-                                                                    last=i == len(projects))
-        for name, content in files.items():
-            expected.add(name)
-            path = ASSET_DIR / name
-            if not path.exists() or path.read_text(encoding="utf-8") != content:
-                path.write_text(content, encoding="utf-8", newline="\n")
-                written += 1
+        for width, variant in ((W, ""), (COMPACT, "-compact")):
+            suffix = f"{variant}-{theme_name}.svg"
+            files["interests" + suffix] = build_interests(fonts, t, cfg, width)
+            files["dossier" + suffix] = build_dossier(fonts, t, cfg, live, phase, width)
+            if log := build_log(fonts, t, cfg, live, width):
+                files["log" + suffix] = log
+            for i, project in enumerate(cfg["projects"], start=1):
+                files[f"project-{i}" + suffix] = build_project(fonts, t, project, live, width)
+    written = 0
+    for name, content in files.items():
+        path = ASSET_DIR / name
+        if not path.exists() or path.read_text(encoding="utf-8") != content:
+            path.write_text(content, encoding="utf-8", newline="\n")
+            written += 1
     # keep the log and sky assets if the API was unreachable, drop anything else no longer configured
     for stale in ASSET_DIR.glob("*.svg"):
-        if stale.name not in expected and not stale.name.startswith(("log-", "sky-")):
+        if stale.name not in files and not stale.name.startswith(("log-", "sky-")):
             stale.unlink()
             print(f"removed stale {stale.name}")
     print(f"built {written} changed asset(s) into {ASSET_DIR.relative_to(ROOT)}/")

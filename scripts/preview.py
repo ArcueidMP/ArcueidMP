@@ -37,6 +37,7 @@ def markdown_to_html(md: str) -> str:
 
 PAGE = """<!doctype html>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>README preview</title>
 <style>
   body {{ margin: 0; display: grid; grid-template-columns: 1fr;
@@ -54,18 +55,34 @@ PAGE = """<!doctype html>
   .markdown-body p[align="center"] picture {{ display: inline; margin: 0; }}
   .markdown-body img {{ max-width: 100%; box-sizing: content-box; vertical-align: middle; }}
   .markdown-body a {{ text-decoration: none; }}
+  @media (max-width: 720px) {{
+    .pane {{ padding: 8px; }}
+    .markdown-body {{ padding: 16px; }}
+  }}
 </style>
 <div class="pane light"><div class="markdown-body">{light}</div></div>
 <div class="pane dark"><div class="markdown-body">{dark}</div></div>
 """
 
 
+def theme_preview(html: str, dark: bool) -> str:
+    # Force a palette per pane while leaving viewport queries to the browser.
+    def source(match: re.Match) -> str:
+        media, url = match.groups()
+        if "(prefers-color-scheme: dark)" in media:
+            if not dark:
+                return ""
+            media = media.replace(" and (prefers-color-scheme: dark)", "").replace("(prefers-color-scheme: dark)", "all")
+        return f'<source media="{media}" srcset="{url}">'
+
+    return re.sub(r'<source media="([^"]+)" srcset="([^"]+)">', source, html)
+
+
 def main() -> None:
     md = (ROOT / "README.md").read_text(encoding="utf-8")
     html = markdown_to_html(md)
-    html = re.sub(r"<source[^>]*>\s*", "", html)
-    light = html
-    dark = html.replace("-light.svg", "-dark.svg")
+    light = theme_preview(html, dark=False)
+    dark = theme_preview(html, dark=True)
     (ROOT / ".preview.html").write_text(PAGE.format(light=light, dark=dark), encoding="utf-8")
     print("wrote .preview.html")
 

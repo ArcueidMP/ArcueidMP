@@ -5,12 +5,12 @@ Downloads the variable fonts (Source Serif 4 and Inter, both SIL OFL) from the
 google/fonts repository, instantiates them at the weights and optical sizes the
 cards use, and subsets them to the Latin glyphs the README
 needs. Shippori Mincho (also SIL OFL) is static; it is subset to exactly the
-Japanese characters profile.toml uses for the seal and the epigraph. The
+Japanese characters profile.toml uses for the title and chapters. The
 resulting files are committed under scripts/fonts/ so the daily GitHub Action
 never has to touch the network for fonts.
 
 Run only when the font set needs to change:  python scripts/prepare_fonts.py
-Name families to rebuild just those, e.g. after editing the seal or epigraph:
+Name families to rebuild just those, e.g. after editing the chapter titles:
     python scripts/prepare_fonts.py ShipporiMincho
 """
 from __future__ import annotations
@@ -37,7 +37,7 @@ SOURCES = {
 
 # (output name, source, axis location or None for a static font): headings use
 # Source Serif 4 at wght 540, eyebrows use Inter at wght 720; the epigraph is
-# Shippori Mincho Medium and the seal ExtraBold.
+# Shippori Mincho Medium and the chapter titles ExtraBold.
 INSTANCES = [
     ("SourceSerif4-Display", "SourceSerif4", {"wght": 540, "opsz": 60}),
     ("SourceSerif4-Text", "SourceSerif4", {"wght": 540, "opsz": 20}),
@@ -60,9 +60,10 @@ UNICODES = (
 
 
 def japanese_text() -> list[int]:
-    """Code points of the seal and the epigraph in profile.toml, plus a space."""
-    ident = tomllib.loads((ROOT / "profile.toml").read_text(encoding="utf-8"))["identity"]
-    return sorted({0x20, *map(ord, ident["seal"] + ident["epigraph_ja"])})
+    """Code points of the Japanese title and chapters, plus a space."""
+    cfg = tomllib.loads((ROOT / "profile.toml").read_text(encoding="utf-8"))
+    text = cfg["identity"]["epigraph_ja"] + "".join(s["japanese"] for s in cfg["sections"])
+    return sorted({0x20, *map(ord, text)})
 
 
 def download(url: str) -> bytes:

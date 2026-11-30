@@ -12,7 +12,7 @@
         <style>
           .header {
             font: 600 18px 'Segoe UI', Ubuntu, Sans-Serif;
-            fill: #e07a5f;
+            fill: #9aeafe;
             animation: fadeInAnimation 0.8s ease-in-out forwards;
           }
           @supports(-moz-appearance: auto) {
@@ -21,7 +21,7 @@
           }
 
     .stat {
-      font: 600 14px 'Segoe UI', Ubuntu, "Helvetica Neue", Sans-Serif; fill: #ebcfb2;
+      font: 600 14px 'Segoe UI', Ubuntu, "Helvetica Neue", Sans-Serif; fill: #eefaff;
     }
     @supports(-moz-appearance: auto) {
       /* Selector detects Firefox */
@@ -32,25 +32,25 @@
       animation: fadeInAnimation 0.3s ease-in-out forwards;
     }
     .rank-text {
-      font: 800 24px 'Segoe UI', Ubuntu, Sans-Serif; fill: #ebcfb2;
+      font: 800 24px 'Segoe UI', Ubuntu, Sans-Serif; fill: #eefaff;
       animation: scaleInAnimation 0.3s ease-in-out forwards;
     }
 
     .not_bold { font-weight: 400 }
     .bold { font-weight: 700 }
     .icon {
-      fill: #edae49;
+      fill: #6de5fa;
       display: block;
     }
 
     .rank-circle-rim {
-      stroke: #e07a5f;
+      stroke: #6de5fa;
       fill: none;
       stroke-width: 6;
       opacity: 0.2;
     }
     .rank-circle {
-      stroke: #e07a5f;
+      stroke: #6de5fa;
       stroke-dasharray: 250;
       fill: none;
       stroke-width: 6;
@@ -66,7 +66,7 @@
         stroke-dashoffset: 251.32741228718345;
       }
       to {
-        stroke-dashoffset: 126.40288795309162;
+        stroke-dashoffset: 126.3957263125699;
       }
     }
 
@@ -100,11 +100,11 @@
           data-testid="card-bg"
           x="0.5"
           y="0.5"
-          rx="4.5"
+          rx="1"
           height="99%"
-          stroke="#e4e2e2"
+          stroke="#416b84"
           width="494"
-          fill="#373f51"
+          fill="#0c2037"
           stroke-opacity="1"
         />
 
@@ -174,7 +174,7 @@
         x="219.01"
         y="12.5"
         data-testid="commits"
-      >170</text>
+      >171</text>
     </g>
   </g><g transform="translate(0, 50)">
     <g class="stagger" style="animation-delay: 750ms" transform="translate(25, 0)">

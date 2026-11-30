@@ -12,7 +12,7 @@
         <style>
           .header {
             font: 600 18px 'Segoe UI', Ubuntu, Sans-Serif;
-            fill: #e07a5f;
+            fill: #9aeafe;
             animation: fadeInAnimation 0.8s ease-in-out forwards;
           }
           @supports(-moz-appearance: auto) {
@@ -38,7 +38,7 @@
     }
     .lang-name {
       font: 400 11px "Segoe UI", Ubuntu, Sans-Serif;
-      fill: #ebcfb2;
+      fill: #eefaff;
     }
     .stagger {
       opacity: 0;
@@ -80,11 +80,11 @@
           data-testid="card-bg"
           x="0.5"
           y="0.5"
-          rx="4.5"
+          rx="1"
           height="99%"
-          stroke="#e4e2e2"
+          stroke="#416b84"
           width="349"
-          fill="#373f51"
+          fill="#0c2037"
           stroke-opacity="1"
         />
 

@@ -9,19 +9,13 @@
 name = "ArcueidMP"
 eyebrow = "SOFTWARE ENGINEERING · RESEARCH PORTFOLIO"
 tagline = ["Undergraduate exploring AI agents,", "world models & embodied AI, and AI infra"]
-# The vermilion seal beside the handle and the line under the tagline, set in
-# Shippori Mincho. After changing the Japanese text, run
-#   python scripts/prepare_fonts.py ShipporiMincho
-# so the font subset covers the new characters.
-seal = "月"
+# After changing any Japanese text, run python scripts/prepare_fonts.py ShipporiMincho.
 epigraph_ja = "月の欠片"
-epigraph_en = "— a piece of the moon, kept on GitHub"
+epigraph_en = "A piece of the moon, kept on GitHub"
 
-# The card on the right of the hero. Its numbers are filled from the GitHub API.
+# The lunar phase and public GitHub totals beside the contribution calendar.
 [dossier]
-eyebrow = "PUBLIC ACTIVITY"
 title = "GitHub at a glance"
-detail = "public data · refreshed daily"
 
 [links]
 github = "ArcueidMP"
@@ -45,49 +39,56 @@ repo = "ArcueidMP/DisposableResume"
 title = "DisposableResume"
 description = "A zero-retention, browser-only résumé builder with live preview and client-side PDF export."
 status = "ACTIVE"
+preview = "document"
 
 [[projects]]
 repo = "ArcueidMP/Domain-Specific-Paper-Harness"
 title = "Domain-Specific Paper Harness"
 description = "Self-hosted research intelligence: arXiv discovery, grounded full-text analysis and a provenance-aware graph."
 status = "ACTIVE"
+preview = "papers"
 
 [[projects]]
 repo = "ArcueidMP/AutoPet"
 title = "AutoPet"
 description = "Windows-first desktop pet: one transparent PNG in, an animated Electron pet out, processed locally."
 status = "PROTOTYPE"
+preview = "sprite"
 
 # ---------------------------------------------------------------------------
-# Section labels (number / eyebrow / heading). 03 is the recent-activity
-# ledger, 04 the night-sky contribution calendar and 05 the 3D contribution map
-# from github-profile-3d-contrib; all three are filled automatically.
+# Chapter names pair Japanese Mincho with the English navigation labels.
 [[sections]]
 id = "research"
-eyebrow = "01 / RESEARCH"
-heading = "Current interests"
+menu = "Research"
+japanese = "研究"
+heading = "Research interests"
 
 [[sections]]
 id = "work"
-eyebrow = "02 / SELECTED WORK"
+menu = "Projects"
+japanese = "制作記録"
 heading = "Featured projects"
 
 [[sections]]
 id = "log"
-eyebrow = "03 / LOG"
-heading = "Recent public activity"
+menu = "Backlog"
+japanese = "夜の虹"
+heading = "Backlog"
 
 [[sections]]
 id = "activity"
-eyebrow = "04 / ACTIVITY"
-heading = "A year of contributions"
+menu = "Activity"
+japanese = "星の軌跡"
+heading = "Contribution sky"
 
 [[sections]]
 id = "relief"
-eyebrow = "05 / RELIEF"
-heading = "The same year, in three dimensions"
+menu = "Map"
+japanese = "立体地図"
+heading = "Contribution map"
 
 [[sections]]
 id = "snapshot"
-eyebrow = "06 / STATS"
+menu = "Stats"
+japanese = "統計"
 heading = "GitHub snapshot"
