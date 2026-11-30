@@ -51,6 +51,7 @@ PAGE = """<!doctype html>
   .dark .markdown-body {{ border-color: #3d444d; }}
   .markdown-body p {{ margin: 0 0 16px; }}
   .markdown-body picture, .markdown-body sub, .markdown-body a > picture {{ display: block; margin-bottom: 16px; }}
+  .markdown-body p[align="center"] picture {{ display: inline; margin: 0; }}
   .markdown-body img {{ max-width: 100%; box-sizing: content-box; vertical-align: middle; }}
   .markdown-body a {{ text-decoration: none; }}
 </style>

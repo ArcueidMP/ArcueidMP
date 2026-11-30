@@ -65,6 +65,22 @@ I build software around AI agents and research tooling: a browser-only résumé 
 <img alt="Contribution calendar for the past year, drawn as a 3D map with language and activity breakdowns" src="profile-3d-contrib/profile-light.svg" width="100%">
 </picture>
 
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="assets/label-snapshot-dark.svg">
+<img alt="06 / Stats — GitHub snapshot" src="assets/label-snapshot-light.svg" width="100%">
+</picture>
+
+<p align="center">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="assets/snapshot/stats-dark.svg">
+<img alt="ArcueidMP's GitHub stars, commits, pull requests, issues and rank" src="assets/snapshot/stats-light.svg" width="465">
+</picture>
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="assets/snapshot/languages-dark.svg">
+<img alt="Top languages by code size in ArcueidMP's public, non-forked repositories" src="assets/snapshot/languages-light.svg" width="295">
+</picture>
+</p>
+
 <br>
 
-<sub>Set in Source Serif 4, Inter and Shippori Mincho. The cards, the glass moon and the night sky are vectors generated from <a href="profile.toml">profile.toml</a> by <a href="scripts/build.py">scripts/build.py</a>; the moon is shaded to the real lunar phase of the day. The 3D map is drawn by <a href="https://github.com/yoshi389111/github-profile-3d-contrib">github-profile-3d-contrib</a>. Everything refreshes daily through GitHub Actions and shows public data only.</sub>
+<sub>Set in Source Serif 4, Inter and Shippori Mincho. The project cards, glass moon and night sky are vectors generated from <a href="profile.toml">profile.toml</a> by <a href="scripts/build.py">scripts/build.py</a>. The moon is shaded to the real lunar phase of the day. The 3D map is drawn by <a href="https://github.com/yoshi389111/github-profile-3d-contrib">github-profile-3d-contrib</a> and the snapshot cards by <a href="https://github.com/anuraghazra/github-readme-stats">GitHub Readme Stats</a>. Everything refreshes daily through GitHub Actions and shows public data only.</sub>

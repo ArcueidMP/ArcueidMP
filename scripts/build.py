@@ -18,7 +18,7 @@ from the GitHub API at build time and are cached in data/live.json so an API
 outage never produces an empty card. Only public data is ever requested. The
 daily counts are drawn as a night sky, one star per day. The 3D contribution
 map below it is not built here; it comes from yoshi389111/github-profile-3d-contrib
-in the same workflow.
+in the same workflow. The GitHub Readme Stats cards are cached in assets/snapshot/.
 
 Usage:  python scripts/build.py            # edit profile.toml first
 """
@@ -35,7 +35,10 @@ import subprocess
 import sys
 import tomllib
 import urllib.request
+from http.client import HTTPException
 from pathlib import Path
+from urllib.parse import urlencode
+from xml.etree import ElementTree
 
 import uharfbuzz as hb
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -423,6 +426,41 @@ def fetch_live(cfg: dict) -> dict:
                   lambda m: "[" + ", ".join(n.strip() for n in m.group(1).split(",")) + "]", text)
     DATA_FILE.write_text(text + "\n", encoding="utf-8")
     return live
+
+
+def refresh_snapshot(login: str) -> None:
+    """Keep the last good light/dark pair if the public card service is unavailable."""
+    directory = ASSET_DIR / "snapshot"
+    directory.mkdir(exist_ok=True)
+    api = "https://github-readme-stats-one-bice.vercel.app/api"
+    cards = (
+        ("stats", "", {"show_icons": "true", "include_all_commits": "true", "hide": "contribs"}, "rank-circle"),
+        ("languages", "/top-langs/", {"layout": "compact", "langs_count": 8,
+                                      "custom_title": "Languages in my repos"}, "lang-name"),
+    )
+    for name, route, options, marker in cards:
+        paths = {theme: directory / f"{name}-{theme}.svg" for theme in THEMES}
+        variants = {}
+        try:
+            for theme, path in paths.items():
+                query = {"username": login, **options}
+                if theme == "dark":
+                    query["theme"] = "calm"
+                with urllib.request.urlopen(f"{api}{route}?{urlencode(query)}", timeout=20) as response:
+                    svg = response.read().decode("utf-8").strip()
+                root = ElementTree.fromstring(svg)
+                # The service can return an error card with HTTP 200.
+                content = root.find(f".//*[@data-testid='{marker}']")
+                if root.tag != "{http://www.w3.org/2000/svg}svg" or content is None:
+                    raise ValueError(f"missing {name} card content")
+                variants[path] = "\n".join(line.rstrip() for line in svg.splitlines()) + "\n"
+        except (OSError, HTTPException, ValueError, ElementTree.ParseError) as exc:
+            if not all(path.is_file() for path in paths.values()):
+                raise
+            print(f"warning: {name} snapshot unavailable ({exc}); keeping cached cards", file=sys.stderr)
+            continue
+        for path, svg in variants.items():
+            path.write_text(svg, encoding="utf-8", newline="\n")
 
 
 def utc_today() -> dt.date:
@@ -983,6 +1021,7 @@ def main() -> None:
     live = fetch_live(cfg)
     phase = moon_phase(utc_today())
     ASSET_DIR.mkdir(exist_ok=True)
+    refresh_snapshot(cfg["links"]["github"])
 
     expected: set[str] = set()
     written = 0

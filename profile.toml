@@ -86,3 +86,8 @@ heading = "A year of contributions"
 id = "relief"
 eyebrow = "05 / RELIEF"
 heading = "The same year, in three dimensions"
+
+[[sections]]
+id = "snapshot"
+eyebrow = "06 / STATS"
+heading = "GitHub snapshot"
