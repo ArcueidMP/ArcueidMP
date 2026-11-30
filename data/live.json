@@ -98,6 +98,13 @@
       "date": "2026-11-30",
       "repo": "ArcueidMP/ArcueidMP",
       "kind": "commit",
+      "text": "feat: open with GitHub stats and give each chapter its own setting",
+      "fallback": "Commit e7f8315"
+    },
+    {
+      "date": "2026-11-30",
+      "repo": "ArcueidMP/ArcueidMP",
+      "kind": "commit",
       "text": "feat: reimagine the profile as a Tsukihime chapter menu",
       "fallback": "Commit d42a375"
     },
@@ -128,13 +135,6 @@
       "kind": "commit",
       "text": "Fix review findings: separate wind streams, hover check, strict parity",
       "fallback": "Commit 1c383dc"
-    },
-    {
-      "date": "2026-11-05",
-      "repo": "ArcueidMP/uav-arena",
-      "kind": "commit",
-      "text": "Release UAV Arena 0.1.0.dev0: a configurable cooperative-transport arena",
-      "fallback": "Commit 1261d2f"
     }
   ],
   "calendar": {
