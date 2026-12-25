@@ -11,7 +11,7 @@
     "ArcueidMP/ArcueidMP": {
       "stars": 1,
       "language": "Python",
-      "pushed_at": "2026-12-23"
+      "pushed_at": "2026-12-24"
     },
     "ArcueidMP/AstrBot": {
       "stars": 0,
@@ -56,7 +56,7 @@
     "ArcueidMP/oh-my-pi": {
       "stars": 0,
       "language": null,
-      "pushed_at": "2026-12-24"
+      "pushed_at": "2026-12-25"
     },
     "ArcueidMP/openclaw": {
       "stars": 1,
@@ -66,7 +66,7 @@
     "ArcueidMP/orca": {
       "stars": 0,
       "language": null,
-      "pushed_at": "2026-12-23"
+      "pushed_at": "2026-12-24"
     },
     "ArcueidMP/P-Accept": {
       "stars": 0,
@@ -76,7 +76,7 @@
     "ArcueidMP/pi": {
       "stars": 0,
       "language": null,
-      "pushed_at": "2026-12-23"
+      "pushed_at": "2026-12-25"
     },
     "ArcueidMP/rea": {
       "stars": 0,
@@ -110,56 +110,56 @@
     }
   },
   "contributions": {
-    "total": 495,
-    "commits": 179
+    "total": 523,
+    "commits": 197
   },
   "activity": [
+    {
+      "date": "2026-12-25",
+      "repo": "mikutyan4/P-Accept",
+      "kind": "pull request · merged",
+      "text": "fix(benchmarks): align architecture figures with the v2.7 replay",
+      "fallback": "Pull request #87 merged"
+    },
+    {
+      "date": "2026-12-25",
+      "repo": "mikutyan4/P-Accept",
+      "kind": "pull request · merged",
+      "text": "feat(experiments): add offline held-out validation for architecture revisions (Phase 3a)",
+      "fallback": "Pull request #15 merged"
+    },
+    {
+      "date": "2026-12-24",
+      "repo": "can1357/oh-my-pi",
+      "kind": "pull request · merged",
+      "text": "fix(shell): stopped builtins from skipping input buffered for an external command",
+      "fallback": "Pull request #24225 merged"
+    },
+    {
+      "date": "2026-12-24",
+      "repo": "can1357/oh-my-pi",
+      "kind": "pull request · merged",
+      "text": "fix(coding-agent): stopped a parent and its subagents from waiting on each other",
+      "fallback": "Pull request #24224 merged"
+    },
+    {
+      "date": "2026-12-24",
+      "repo": "can1357/oh-my-pi",
+      "kind": "pull request · merged",
+      "text": "fix(coding-agent): show the status line in setup's composer previews",
+      "fallback": "Pull request #24171 merged"
+    },
     {
       "date": "2026-12-23",
       "repo": "Tencent/BrowserSkill",
       "kind": "pull request · merged",
       "text": "fix(debug): redact private key and passphrase page fields",
       "fallback": "Pull request #943 merged"
-    },
-    {
-      "date": "2026-12-23",
-      "repo": "Tencent/BrowserSkill",
-      "kind": "pull request · merged",
-      "text": "feat(cli): export passive, redacted diagnostics",
-      "fallback": "Pull request #837 merged"
-    },
-    {
-      "date": "2026-12-17",
-      "repo": "AstrBotDevs/AstrBot",
-      "kind": "pull request · merged",
-      "text": "fix(cron): preserve fixed scheduling intervals",
-      "fallback": "Pull request #10373 merged"
-    },
-    {
-      "date": "2026-12-16",
-      "repo": "mikutyan4/P-Accept",
-      "kind": "pull request · merged",
-      "text": "feat(experiments): add the Phase 2 blind architecture autoresearch runner",
-      "fallback": "Pull request #14 merged"
-    },
-    {
-      "date": "2026-12-14",
-      "repo": "mikutyan4/P-Accept",
-      "kind": "pull request · merged",
-      "text": "fix: prefer non-Codex hosts in auto mode and isolate Codex CLI settings",
-      "fallback": "Pull request #89 merged"
-    },
-    {
-      "date": "2026-12-13",
-      "repo": "openclaw/openclaw",
-      "kind": "pull request · merged",
-      "text": "fix: retry the primary model when a recovery check never started",
-      "fallback": "Pull request #203477 merged"
     }
   ],
   "calendar": {
     "start": "2025-12-21",
-    "counts": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 10, 3, 0, 7, 5, 3, 15, 6, 3, 0, 9, 0, 0, 5, 15, 0, 0, 3, 0, 10, 6, 0, 0, 1, 2, 6, 0, 3, 0, 0, 0, 7, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 5, 0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 7, 0, 0, 0, 4, 1, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 6, 0, 0, 2, 4, 6, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 4, 3, 0, 0, 0, 3, 3, 0, 2, 3, 2, 0, 0, 0, 0, 0, 0, 4, 0, 0, 1, 5, 1, 5, 13, 4, 0, 2, 1, 3, 1, 6, 1, 5, 16, 4, 1, 0, 0, 1, 8, 5, 9, 27, 9, 4, 5, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 3, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 6, 0, 0, 10, 1, 0, 1, 0, 5, 3, 0, 9, 12, 6, 0, 9, 1, 12, 0, 8, 7, 5, 2, 1, 9, 9, 2, 0, 1, 0, 0, 0, 3, 15, 5, 3]
+    "counts": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 10, 3, 0, 7, 5, 3, 15, 6, 3, 0, 9, 0, 0, 5, 15, 0, 0, 3, 0, 10, 6, 0, 0, 1, 2, 6, 0, 3, 0, 0, 0, 7, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 5, 0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 7, 0, 0, 0, 4, 1, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 6, 0, 0, 2, 4, 6, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 4, 3, 0, 0, 0, 3, 3, 0, 2, 3, 2, 0, 0, 0, 0, 0, 0, 4, 0, 0, 1, 5, 1, 5, 13, 4, 0, 2, 1, 3, 1, 6, 1, 5, 16, 4, 1, 0, 0, 1, 8, 5, 9, 27, 9, 4, 5, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 3, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 6, 0, 0, 10, 1, 0, 1, 0, 5, 3, 0, 9, 12, 6, 0, 9, 1, 12, 0, 8, 7, 5, 2, 1, 9, 13, 2, 2, 1, 0, 0, 0, 3, 15, 5, 17, 8]
   },
-  "changed_at": "2026-12-24"
+  "changed_at": "2026-12-25"
 }
