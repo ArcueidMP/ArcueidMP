@@ -11,7 +11,7 @@
     "ArcueidMP/ArcueidMP": {
       "stars": 1,
       "language": "Python",
-      "pushed_at": "2026-12-25"
+      "pushed_at": "2026-12-26"
     },
     "ArcueidMP/AstrBot": {
       "stars": 0,
@@ -26,7 +26,7 @@
     "ArcueidMP/BrowserSkill": {
       "stars": 0,
       "language": null,
-      "pushed_at": "2026-12-23"
+      "pushed_at": "2026-12-26"
     },
     "ArcueidMP/DisposableResume": {
       "stars": 7,
@@ -56,7 +56,7 @@
     "ArcueidMP/oh-my-pi": {
       "stars": 0,
       "language": null,
-      "pushed_at": "2026-12-25"
+      "pushed_at": "2026-12-26"
     },
     "ArcueidMP/openclaw": {
       "stars": 1,
@@ -71,7 +71,7 @@
     "ArcueidMP/P-Accept": {
       "stars": 0,
       "language": null,
-      "pushed_at": "2026-12-16"
+      "pushed_at": "2026-12-27"
     },
     "ArcueidMP/pi": {
       "stars": 0,
@@ -110,56 +110,56 @@
     }
   },
   "contributions": {
-    "total": 532,
-    "commits": 198
+    "total": 568,
+    "commits": 208
   },
   "activity": [
+    {
+      "date": "2026-12-27",
+      "repo": "mikutyan4/P-Accept",
+      "kind": "pull request · merged",
+      "text": "fix: prevent report files from overwriting the input manuscript",
+      "fallback": "Pull request #159 merged"
+    },
+    {
+      "date": "2026-12-27",
+      "repo": "mikutyan4/P-Accept",
+      "kind": "pull request · merged",
+      "text": "fix: skip unreadable reference PDFs without aborting Stage 1",
+      "fallback": "Pull request #158 merged"
+    },
     {
       "date": "2026-12-26",
       "repo": "stablyai/orca",
       "kind": "pull request · merged",
-      "text": "fix(claude): keep a bot run and its agent until Claude answers every background result",
-      "fallback": "Pull request #80918 merged"
+      "text": "fix(codex): keep a bot's instructions when its reopened chat is compacted",
+      "fallback": "Pull request #85117 merged"
     },
     {
-      "date": "2026-12-25",
-      "repo": "mikutyan4/P-Accept",
+      "date": "2026-12-26",
+      "repo": "stablyai/orca",
       "kind": "pull request · merged",
-      "text": "fix(benchmarks): align architecture figures with the v2.7 replay",
-      "fallback": "Pull request #87 merged"
+      "text": "fix(orchestration): keep a reused terminal's worker task across an in-place restart",
+      "fallback": "Pull request #85000 merged"
     },
     {
-      "date": "2026-12-25",
-      "repo": "mikutyan4/P-Accept",
+      "date": "2026-12-26",
+      "repo": "stablyai/orca",
       "kind": "pull request · merged",
-      "text": "feat(experiments): add offline held-out validation for architecture revisions (Phase 3a)",
-      "fallback": "Pull request #15 merged"
+      "text": "fix(daemon): keep a running agent's launch options when an update moves its terminal",
+      "fallback": "Pull request #84832 merged"
     },
     {
-      "date": "2026-12-24",
-      "repo": "can1357/oh-my-pi",
+      "date": "2026-12-26",
+      "repo": "stablyai/orca",
       "kind": "pull request · merged",
-      "text": "fix(shell): stopped builtins from skipping input buffered for an external command",
-      "fallback": "Pull request #24225 merged"
-    },
-    {
-      "date": "2026-12-24",
-      "repo": "can1357/oh-my-pi",
-      "kind": "pull request · merged",
-      "text": "fix(coding-agent): stopped a parent and its subagents from waiting on each other",
-      "fallback": "Pull request #24224 merged"
-    },
-    {
-      "date": "2026-12-24",
-      "repo": "can1357/oh-my-pi",
-      "kind": "pull request · merged",
-      "text": "fix(coding-agent): show the status line in setup's composer previews",
-      "fallback": "Pull request #24171 merged"
+      "text": "fix(codex): keep a nested codex exec from taking over its pane",
+      "fallback": "Pull request #84911 merged"
     }
   ],
   "calendar": {
-    "start": "2025-12-21",
-    "counts": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 10, 3, 0, 7, 5, 3, 15, 6, 3, 0, 9, 0, 0, 5, 15, 0, 0, 3, 0, 10, 6, 0, 0, 1, 2, 6, 0, 3, 0, 0, 0, 7, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 5, 0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 7, 0, 0, 0, 4, 1, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 6, 0, 0, 2, 4, 6, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 4, 3, 0, 0, 0, 3, 3, 0, 2, 3, 2, 0, 0, 0, 0, 0, 0, 4, 0, 0, 1, 5, 1, 5, 13, 4, 0, 2, 1, 3, 1, 6, 1, 5, 16, 4, 1, 0, 0, 1, 8, 5, 9, 27, 9, 4, 5, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 3, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 6, 0, 0, 10, 1, 0, 1, 0, 5, 3, 0, 9, 12, 6, 0, 9, 1, 12, 0, 8, 7, 5, 2, 1, 9, 13, 2, 2, 1, 0, 0, 0, 3, 15, 5, 17, 13, 4]
+    "start": "2025-12-28",
+    "counts": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 10, 3, 0, 7, 5, 3, 15, 6, 3, 0, 9, 0, 0, 5, 15, 0, 0, 3, 0, 10, 6, 0, 0, 1, 2, 6, 0, 3, 0, 0, 0, 7, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 5, 0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 7, 0, 0, 0, 4, 1, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 6, 0, 0, 2, 4, 6, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 4, 3, 0, 0, 0, 3, 3, 0, 2, 3, 2, 0, 0, 0, 0, 0, 0, 4, 0, 0, 1, 5, 1, 5, 13, 4, 0, 2, 1, 3, 1, 6, 1, 5, 16, 4, 1, 0, 0, 1, 8, 5, 9, 27, 9, 4, 5, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 3, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 6, 0, 0, 10, 1, 0, 1, 0, 5, 3, 0, 9, 12, 6, 0, 9, 1, 12, 0, 8, 7, 5, 2, 1, 9, 13, 2, 2, 1, 0, 0, 0, 3, 15, 5, 17, 13, 18, 22]
   },
-  "changed_at": "2026-12-26"
+  "changed_at": "2026-12-27"
 }
