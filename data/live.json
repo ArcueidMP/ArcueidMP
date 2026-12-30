@@ -11,7 +11,7 @@
     "ArcueidMP/ArcueidMP": {
       "stars": 1,
       "language": "Python",
-      "pushed_at": "2026-12-28"
+      "pushed_at": "2026-12-29"
     },
     "ArcueidMP/AstrBot": {
       "stars": 0,
@@ -36,7 +36,12 @@
     "ArcueidMP/Domain-Specific-Paper-Harness": {
       "stars": 3,
       "language": "Python",
-      "pushed_at": "2026-09-19"
+      "pushed_at": "2026-12-29"
+    },
+    "ArcueidMP/llama.cpp": {
+      "stars": 0,
+      "language": null,
+      "pushed_at": "2026-12-29"
     },
     "ArcueidMP/MaixCAM2-TargetCenter": {
       "stars": 0,
@@ -56,7 +61,7 @@
     "ArcueidMP/oh-my-pi": {
       "stars": 0,
       "language": null,
-      "pushed_at": "2026-12-29"
+      "pushed_at": "2026-12-30"
     },
     "ArcueidMP/openclaw": {
       "stars": 1,
@@ -66,7 +71,7 @@
     "ArcueidMP/orca": {
       "stars": 0,
       "language": null,
-      "pushed_at": "2026-12-29"
+      "pushed_at": "2026-12-30"
     },
     "ArcueidMP/P-Accept": {
       "stars": 0,
@@ -110,10 +115,38 @@
     }
   },
   "contributions": {
-    "total": 613,
-    "commits": 219
+    "total": 704,
+    "commits": 226
   },
   "activity": [
+    {
+      "date": "2026-12-30",
+      "repo": "stablyai/orca",
+      "kind": "pull request · merged",
+      "text": "fix(orchestration): hand over only as much mail as an agent can see at once",
+      "fallback": "Pull request #92766 merged"
+    },
+    {
+      "date": "2026-12-29",
+      "repo": "can1357/oh-my-pi",
+      "kind": "pull request · merged",
+      "text": "fix(shell): let named Bash services finish their EXIT traps",
+      "fallback": "Pull request #24944 merged"
+    },
+    {
+      "date": "2026-12-29",
+      "repo": "stablyai/orca",
+      "kind": "pull request · merged",
+      "text": "fix(orchestration): keep mail and tasks out of Codex's side views and unsent messages",
+      "fallback": "Pull request #92111 merged"
+    },
+    {
+      "date": "2026-12-29",
+      "repo": "stablyai/orca",
+      "kind": "pull request · merged",
+      "text": "fix(orchestration): hold mail and tasks while Claude shows a menu or its transcript",
+      "fallback": "Pull request #91895 merged"
+    },
     {
       "date": "2026-12-29",
       "repo": "stablyai/orca",
@@ -127,39 +160,11 @@
       "kind": "pull request · merged",
       "text": "fix(orchestration): hold mail over a draft when Claude's pane loses focus",
       "fallback": "Pull request #91444 merged"
-    },
-    {
-      "date": "2026-12-29",
-      "repo": "stablyai/orca",
-      "kind": "pull request · merged",
-      "text": "fix(pi): stop waiting 10 seconds for every Pi chat that closes",
-      "fallback": "Pull request #91305 merged"
-    },
-    {
-      "date": "2026-12-29",
-      "repo": "mikutyan4/P-Accept",
-      "kind": "pull request · merged",
-      "text": "fix(gui): match page-limit preflight to the actual evaluation",
-      "fallback": "Pull request #202 merged"
-    },
-    {
-      "date": "2026-12-29",
-      "repo": "mikutyan4/P-Accept",
-      "kind": "pull request · merged",
-      "text": "fix(gui): accept Unicode filenames and prevent uploaded references from overwriting each other",
-      "fallback": "Pull request #201 merged"
-    },
-    {
-      "date": "2026-12-29",
-      "repo": "mikutyan4/P-Accept",
-      "kind": "pull request · merged",
-      "text": "fix(cli): keep peer suggestions offline when --refs-dir fails the pool audit",
-      "fallback": "Pull request #200 merged"
     }
   ],
   "calendar": {
     "start": "2025-12-28",
-    "counts": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 10, 3, 0, 7, 5, 3, 15, 6, 3, 0, 9, 0, 0, 5, 15, 0, 0, 3, 0, 10, 6, 0, 0, 1, 2, 6, 0, 3, 0, 0, 0, 7, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 5, 0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 7, 0, 0, 0, 4, 1, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 6, 0, 0, 2, 4, 6, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 4, 3, 0, 0, 0, 3, 3, 0, 2, 3, 2, 0, 0, 0, 0, 0, 0, 4, 0, 0, 1, 5, 1, 5, 13, 4, 0, 2, 1, 3, 1, 6, 1, 5, 16, 4, 1, 0, 0, 1, 8, 5, 9, 27, 9, 4, 5, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 3, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 6, 0, 0, 10, 1, 0, 1, 0, 5, 3, 0, 9, 12, 6, 0, 9, 1, 12, 0, 8, 7, 5, 2, 1, 9, 13, 2, 2, 1, 0, 0, 0, 3, 15, 5, 17, 13, 20, 25, 18, 22]
+    "counts": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 10, 3, 0, 7, 5, 3, 15, 6, 3, 0, 9, 0, 0, 5, 15, 0, 0, 3, 0, 10, 6, 0, 0, 1, 2, 6, 0, 3, 0, 0, 0, 7, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 5, 0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 7, 0, 0, 0, 4, 1, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 6, 0, 0, 2, 4, 6, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 4, 3, 0, 0, 0, 3, 3, 0, 2, 3, 2, 0, 0, 0, 0, 0, 0, 4, 0, 0, 1, 5, 1, 5, 13, 4, 0, 3, 2, 5, 1, 8, 1, 9, 28, 4, 1, 0, 0, 1, 16, 8, 12, 27, 13, 4, 5, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 3, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 6, 0, 0, 10, 1, 0, 1, 0, 5, 3, 0, 9, 12, 8, 0, 9, 1, 12, 0, 8, 7, 5, 2, 1, 9, 13, 2, 2, 1, 0, 0, 0, 3, 15, 5, 17, 13, 20, 25, 18, 62, 9]
   },
-  "changed_at": "2026-12-29"
+  "changed_at": "2026-12-30"
 }
