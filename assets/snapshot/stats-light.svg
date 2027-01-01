@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="495" height="170" viewBox="0 0 495 170" fill="none" role="img" aria-labelledby="titleId" aria-describedby="descId">
         <title id="titleId">ArcueidMP's GitHub Stats — rank A+</title>
-        <desc id="descId">Stars 17. Commits 520. Pull requests 120. Issues 24.</desc>
+        <desc id="descId">Stars 17. Commits 573. Pull requests 124. Issues 28.</desc>
         <style>
           .header {
             font: 600 18px 'Segoe UI', Ubuntu, Sans-Serif;
@@ -58,7 +58,7 @@
         stroke-dashoffset: 251.32741228718345;
       }
       to {
-        stroke-dashoffset: 123.64073458712932;
+        stroke-dashoffset: 123.23521535567048;
       }
     }
 
@@ -128,7 +128,7 @@
     </svg>
 
       <text class="stat  bold" x="25" y="12.5">Total Commits:</text>
-      <text class="stat  bold" x="219.01" y="12.5" data-testid="commits">520</text>
+      <text class="stat  bold" x="219.01" y="12.5" data-testid="commits">573</text>
     </g>
   </g><g transform="translate(0, 50)">
     <g class="stagger" style="animation-delay: 750ms" transform="translate(25, 0)">
@@ -138,7 +138,7 @@
     </svg>
 
       <text class="stat  bold" x="25" y="12.5">Total PRs:</text>
-      <text class="stat  bold" x="219.01" y="12.5" data-testid="prs">120</text>
+      <text class="stat  bold" x="219.01" y="12.5" data-testid="prs">124</text>
     </g>
   </g><g transform="translate(0, 75)">
     <g class="stagger" style="animation-delay: 900ms" transform="translate(25, 0)">
@@ -148,7 +148,7 @@
     </svg>
 
       <text class="stat  bold" x="25" y="12.5">Total Issues:</text>
-      <text class="stat  bold" x="219.01" y="12.5" data-testid="issues">24</text>
+      <text class="stat  bold" x="219.01" y="12.5" data-testid="issues">28</text>
     </g>
   </g>
     </svg>
