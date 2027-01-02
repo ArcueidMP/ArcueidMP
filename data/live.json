@@ -11,7 +11,7 @@
     "ArcueidMP/ArcueidMP": {
       "stars": 1,
       "language": "Python",
-      "pushed_at": "2026-12-31"
+      "pushed_at": "2027-01-01"
     },
     "ArcueidMP/AstrBot": {
       "stars": 0,
@@ -61,7 +61,7 @@
     "ArcueidMP/oh-my-pi": {
       "stars": 0,
       "language": null,
-      "pushed_at": "2026-12-30"
+      "pushed_at": "2027-01-02"
     },
     "ArcueidMP/openclaw": {
       "stars": 1,
@@ -71,7 +71,7 @@
     "ArcueidMP/orca": {
       "stars": 0,
       "language": null,
-      "pushed_at": "2027-01-01"
+      "pushed_at": "2027-01-02"
     },
     "ArcueidMP/P-Accept": {
       "stars": 0,
@@ -115,56 +115,56 @@
     }
   },
   "contributions": {
-    "total": 743,
-    "commits": 236
+    "total": 780,
+    "commits": 252
   },
   "activity": [
+    {
+      "date": "2027-01-02",
+      "repo": "stablyai/orca",
+      "kind": "pull request · merged",
+      "text": "fix(runtime): tell the coordinator later when a worker's stop can't be saved",
+      "fallback": "Pull request #102971 merged"
+    },
+    {
+      "date": "2027-01-02",
+      "repo": "stablyai/orca",
+      "kind": "pull request · merged",
+      "text": "fix(runtime): keep running when a full disk can't record an agent's mail",
+      "fallback": "Pull request #102957 merged"
+    },
+    {
+      "date": "2027-01-02",
+      "repo": "stablyai/orca",
+      "kind": "pull request · merged",
+      "text": "fix(orchestration): tell a terminal agent about its mail again after an outage",
+      "fallback": "Pull request #102644 merged"
+    },
+    {
+      "date": "2027-01-01",
+      "repo": "stablyai/orca",
+      "kind": "pull request · merged",
+      "text": "fix(orchestration): don't send a message left unsent before a restart",
+      "fallback": "Pull request #101575 merged"
+    },
+    {
+      "date": "2027-01-01",
+      "repo": "stablyai/orca",
+      "kind": "pull request · merged",
+      "text": "fix(orchestration): don't call workers stuck for the time the computer slept",
+      "fallback": "Pull request #101337 merged"
+    },
     {
       "date": "2027-01-01",
       "repo": "stablyai/orca",
       "kind": "pull request · merged",
       "text": "fix(claude): don't hold a chat's first reply for slow MCP servers",
       "fallback": "Pull request #101072 merged"
-    },
-    {
-      "date": "2027-01-01",
-      "repo": "stablyai/orca",
-      "kind": "pull request · merged",
-      "text": "fix(orchestration): keep mail, tasks and sends out of an editor opened from an agent",
-      "fallback": "Pull request #100729 merged"
-    },
-    {
-      "date": "2027-01-01",
-      "repo": "stablyai/orca",
-      "kind": "pull request · merged",
-      "text": "fix(orchestration): deliver mail to a resting Claude whose terminal title is off",
-      "fallback": "Pull request #100319 merged"
-    },
-    {
-      "date": "2026-12-31",
-      "repo": "stablyai/orca",
-      "kind": "pull request · merged",
-      "text": "fix(orchestration): keep questions between agents open while Orca restarts",
-      "fallback": "Pull request #98988 merged"
-    },
-    {
-      "date": "2026-12-31",
-      "repo": "stablyai/orca",
-      "kind": "pull request · merged",
-      "text": "fix(orchestration): keep a question open while a Claude chat checks the answer in the background",
-      "fallback": "Pull request #98453 merged"
-    },
-    {
-      "date": "2026-12-31",
-      "repo": "stablyai/orca",
-      "kind": "pull request · merged",
-      "text": "fix(orchestration): hold mail over long unsent messages and ones with a copied prompt sign",
-      "fallback": "Pull request #97930 merged"
     }
   ],
   "calendar": {
     "start": "2025-12-28",
-    "counts": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 10, 3, 0, 7, 5, 3, 15, 6, 3, 0, 9, 0, 0, 5, 15, 0, 0, 3, 0, 10, 6, 0, 0, 1, 2, 6, 0, 3, 0, 0, 0, 7, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 5, 0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 7, 0, 0, 0, 4, 1, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 6, 0, 0, 2, 4, 6, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 4, 3, 0, 0, 0, 3, 3, 0, 2, 3, 2, 0, 0, 0, 0, 0, 0, 4, 0, 0, 1, 5, 1, 5, 13, 4, 0, 3, 2, 5, 1, 8, 1, 9, 28, 4, 1, 0, 0, 1, 16, 8, 12, 27, 13, 4, 5, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 3, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 6, 0, 0, 10, 1, 0, 1, 0, 5, 3, 0, 9, 12, 8, 0, 9, 1, 12, 0, 8, 7, 5, 2, 1, 9, 13, 2, 2, 1, 0, 0, 0, 3, 15, 5, 17, 13, 20, 25, 18, 62, 11, 17, 20]
+    "counts": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 10, 3, 0, 7, 5, 3, 15, 6, 3, 0, 9, 0, 0, 5, 15, 0, 0, 3, 0, 10, 6, 0, 0, 1, 2, 6, 0, 3, 0, 0, 0, 7, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 5, 0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 7, 0, 0, 0, 4, 1, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 6, 0, 0, 2, 4, 6, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 4, 3, 0, 0, 0, 3, 3, 0, 2, 3, 2, 0, 0, 0, 0, 0, 0, 4, 0, 0, 1, 5, 1, 5, 13, 4, 0, 3, 2, 5, 1, 8, 1, 9, 28, 4, 1, 0, 0, 1, 16, 8, 12, 27, 13, 4, 5, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 3, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 6, 0, 0, 10, 1, 0, 1, 0, 5, 3, 0, 9, 12, 8, 0, 9, 1, 12, 0, 8, 7, 5, 2, 1, 9, 13, 2, 2, 1, 0, 0, 0, 3, 15, 5, 17, 13, 20, 25, 18, 62, 11, 17, 37, 20]
   },
-  "changed_at": "2027-01-01"
+  "changed_at": "2027-01-02"
 }
